@@ -1,0 +1,9 @@
+﻿yaklasim,model,MAE,MAE_std,RMSE,R2,taban_gore_MAE_iyilesme_%
+A (sismik),Random Forest,0.26793,0.00216,0.35825,0.10102,11.75
+A (sismik),XGBoost,0.26588,0.00184,0.35635,0.11051,12.42
+A (sismik),LightGBM,0.26585,0.0014,0.35568,0.11383,12.44
+A (sismik),Hibrit (RF + XGBoost + LightGBM ortalaması),0.26603,0.00175,0.35604,0.11207,12.37
+B (sismik + dış faktör),Random Forest,0.268,0.00219,0.35816,0.10143,11.73
+B (sismik + dış faktör),XGBoost,0.26608,0.00194,0.35656,0.10945,12.36
+B (sismik + dış faktör),LightGBM,0.26607,0.00203,0.35614,0.11156,12.36
+B (sismik + dış faktör),Hibrit (RF + XGBoost + LightGBM ortalaması),0.26623,0.00203,0.35629,0.11082,12.31

@@ -1,0 +1,41 @@
+﻿yaklasim,model,kat,MAE,RMSE,R2
+A (sismik),Random Forest,1,0.26893,0.36082,0.1107
+A (sismik),XGBoost,1,0.26552,0.35879,0.12065
+A (sismik),LightGBM,1,0.26582,0.35791,0.12497
+A (sismik),Hibrit (RF + XGBoost + LightGBM ortalaması),1,0.26597,0.35828,0.12317
+A (sismik),Random Forest,2,0.2676,0.35752,0.0884
+A (sismik),XGBoost,2,0.26656,0.35663,0.09291
+A (sismik),LightGBM,2,0.26611,0.35583,0.09698
+A (sismik),Hibrit (RF + XGBoost + LightGBM ortalaması),2,0.26623,0.35585,0.09692
+A (sismik),Random Forest,3,0.27105,0.35883,0.09268
+A (sismik),XGBoost,3,0.2685,0.35633,0.10525
+A (sismik),LightGBM,3,0.26794,0.35571,0.10837
+A (sismik),Hibrit (RF + XGBoost + LightGBM ortalaması),3,0.26874,0.35628,0.10553
+A (sismik),Random Forest,4,0.2666,0.35613,0.10862
+A (sismik),XGBoost,4,0.26537,0.35453,0.11658
+A (sismik),LightGBM,4,0.26525,0.35337,0.12236
+A (sismik),Hibrit (RF + XGBoost + LightGBM ortalaması),4,0.26526,0.354,0.11922
+A (sismik),Random Forest,5,0.26546,0.35794,0.1047
+A (sismik),XGBoost,5,0.26347,0.35544,0.11719
+A (sismik),LightGBM,5,0.2641,0.35558,0.11648
+A (sismik),Hibrit (RF + XGBoost + LightGBM ortalaması),5,0.26397,0.35578,0.1155
+B (sismik + dış faktör),Random Forest,1,0.26807,0.36016,0.11392
+B (sismik + dış faktör),XGBoost,1,0.26609,0.3589,0.12013
+B (sismik + dış faktör),LightGBM,1,0.26624,0.35818,0.12366
+B (sismik + dış faktör),Hibrit (RF + XGBoost + LightGBM ortalaması),1,0.26629,0.35845,0.12231
+B (sismik + dış faktör),Random Forest,2,0.26791,0.3573,0.08952
+B (sismik + dış faktör),XGBoost,2,0.26664,0.35681,0.09202
+B (sismik + dış faktör),LightGBM,2,0.26671,0.35613,0.09548
+B (sismik + dış faktör),Hibrit (RF + XGBoost + LightGBM ortalaması),2,0.26656,0.35599,0.09617
+B (sismik + dış faktör),Random Forest,3,0.27154,0.3588,0.0928
+B (sismik + dış faktör),XGBoost,3,0.26864,0.3567,0.10343
+B (sismik + dış faktör),LightGBM,3,0.26876,0.35679,0.10296
+B (sismik + dış faktör),Hibrit (RF + XGBoost + LightGBM ortalaması),3,0.2692,0.35675,0.10317
+B (sismik + dış faktör),Random Forest,4,0.26665,0.35604,0.10905
+B (sismik + dış faktör),XGBoost,4,0.2658,0.35474,0.11555
+B (sismik + dış faktör),LightGBM,4,0.26546,0.35376,0.12041
+B (sismik + dış faktör),Hibrit (RF + XGBoost + LightGBM ortalaması),4,0.26553,0.35426,0.11791
+B (sismik + dış faktör),Random Forest,5,0.26581,0.35851,0.10185
+B (sismik + dış faktör),XGBoost,5,0.26323,0.35565,0.11614
+B (sismik + dış faktör),LightGBM,5,0.26317,0.35582,0.11531
+B (sismik + dış faktör),Hibrit (RF + XGBoost + LightGBM ortalaması),5,0.26357,0.35597,0.11452

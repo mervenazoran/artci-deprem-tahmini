@@ -1,0 +1,7 @@
+﻿yaklasim,deprem,PICP,MPIW,MAE,RMSE,PICP_M6,n,n_M6
+A (sismik),Izmit_1999,0.9565,0.8861,0.2331,0.3301,,23,0
+A (sismik),Kahramanmaras_2023,0.9091,1.2009,0.2931,0.5079,0.0,55,2
+A (sismik),Sisam_Izmir_2020,1.0,1.0553,0.1785,0.2479,,6,0
+B (sismik + dış faktör),Izmit_1999,0.9565,0.9045,0.2343,0.3346,,23,0
+B (sismik + dış faktör),Kahramanmaras_2023,0.9273,1.1816,0.2979,0.5053,0.0,55,2
+B (sismik + dış faktör),Sisam_Izmir_2020,1.0,1.0356,0.1927,0.2518,,6,0

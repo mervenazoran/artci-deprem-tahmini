@@ -1,0 +1,29 @@
+﻿yaklasim,model,sira,girdi,aciklama,grup,ort_abs_shap,onem_%
+A (sismik),XGBoost,1,onceki_ort,Önceki artçıların ortalaması,Sismik,0.0593,24.2
+A (sismik),XGBoost,2,artci_derinlik,Artçı derinliği (km),Sismik,0.04357,17.8
+A (sismik),XGBoost,3,ana_buyukluk,Ana deprem büyüklüğü,Sismik,0.02328,9.5
+A (sismik),XGBoost,4,ana_enlem,Ana deprem enlemi,Sismik,0.02254,9.2
+A (sismik),XGBoost,5,uzaklik_km,Ana şoka uzaklık (km),Sismik,0.02037,8.3
+A (sismik),XGBoost,6,onceki_sayi,Önceki artçı sayısı,Sismik,0.01841,7.5
+A (sismik),XGBoost,7,zaman_farki_saat,Ana şoktan geçen süre (saat),Sismik,0.01465,6.0
+A (sismik),XGBoost,8,onceki_artcidan_saat,Önceki artçıdan geçen süre,Sismik,0.01347,5.5
+A (sismik),XGBoost,9,ana_boylam,Ana deprem boylamı,Sismik,0.01257,5.1
+A (sismik),XGBoost,10,ana_derinlik,Ana deprem derinliği (km),Sismik,0.00914,3.7
+A (sismik),XGBoost,11,onceki_max,Önceki en büyük artçı,Sismik,0.00739,3.0
+B (sismik + dış faktör),XGBoost,1,onceki_ort,Önceki artçıların ortalaması,Sismik,0.05522,21.3
+B (sismik + dış faktör),XGBoost,2,artci_derinlik,Artçı derinliği (km),Sismik,0.04427,17.0
+B (sismik + dış faktör),XGBoost,3,ana_buyukluk,Ana deprem büyüklüğü,Sismik,0.02316,8.9
+B (sismik + dış faktör),XGBoost,4,uzaklik_km,Ana şoka uzaklık (km),Sismik,0.02053,7.9
+B (sismik + dış faktör),XGBoost,5,ana_enlem,Ana deprem enlemi,Sismik,0.01959,7.5
+B (sismik + dış faktör),XGBoost,6,onceki_sayi,Önceki artçı sayısı,Sismik,0.01829,7.0
+B (sismik + dış faktör),XGBoost,7,onceki_artcidan_saat,Önceki artçıdan geçen süre,Sismik,0.01417,5.5
+B (sismik + dış faktör),XGBoost,8,zaman_farki_saat,Ana şoktan geçen süre (saat),Sismik,0.01365,5.3
+B (sismik + dış faktör),XGBoost,9,ana_boylam,Ana deprem boylamı,Sismik,0.01146,4.4
+B (sismik + dış faktör),XGBoost,10,ana_derinlik,Ana deprem derinliği (km),Sismik,0.01004,3.9
+B (sismik + dış faktör),XGBoost,11,onceki_max,Önceki en büyük artçı,Sismik,0.00731,2.8
+B (sismik + dış faktör),XGBoost,12,sicaklik,Sıcaklık (°C),Dış faktör,0.00694,2.7
+B (sismik + dış faktör),XGBoost,13,ay_uzaklik_km,Ay'ın Dünya'ya uzaklığı (km),Dış faktör,0.00491,1.9
+B (sismik + dış faktör),XGBoost,14,ay_evresi,Ay evresi,Dış faktör,0.00381,1.5
+B (sismik + dış faktör),XGBoost,15,gelgit_ugal,Gelgit kuvveti (µGal),Dış faktör,0.00308,1.2
+B (sismik + dış faktör),XGBoost,16,basinc,Deniz seviyesi basıncı (hPa),Dış faktör,0.00253,1.0
+B (sismik + dış faktör),XGBoost,17,yagis,Yağış (mm),Dış faktör,0.00077,0.3

@@ -9,6 +9,9 @@ Sekmeler:
   1) Tahmin            : deprem ve an seçimi · dış koşul kartları · modelin kullandığı bilgiler · tahmin ve gerçek
   2) Türkiye örnekleri : 3 deprem yan yana · deprem anındaki dış koşullar · harita · grafik · tablo
   3) Sonuçlar          : 3 soru-cevap kartı · model karşılaştırma çubukları · sınırlar · teknik ayrıntılar
+SHAP (29 Kasım 2026): Tahmin sekmesinde tek tahminin açıklaması, Türkiye örneklerinde en büyük artçının
+açıklaması, Sonuçlar sekmesinde SHAP önemi ve nokta grafiği. Hesap: shap_yardimci.py; genel tablolar:
+shap_analizi.py (sonuclar/tablolar/shap_onemi.csv, shap_ornek.csv). Önceki hali: eski_surumler/app_shap_oncesi.py
 Arayüz düzeni 13 Kasım 2026'da jüri bakışıyla sadeleştirildi; önceki hali: yedek/arayuz_oncesi_2026-11-13/app.py
 Renk/görsel tema 14 Kasım 2026'da USGS + kurumsal mavi esinli laciverte çevrildi (emoji ikonlar korundu);
 önceki (mürdüm) hali: yedek/tasarim_oncesi_2026-11-14b/kod/app.py
@@ -24,19 +27,36 @@ import streamlit.components.v1 as components
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sude_veri"))
 from dis_faktorler import gelgit   # Ay uzaklığı ve gelgit kuvveti: veri hazırlamadaki aynı fonksiyon (Sude, Hasan)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shap_yardimci import AD as SHAP_AD, DIS_FAKTOR, tek_tahmin as shap_tek   # SHAP hesabı (Hasan)
 
 KOK = Path(__file__).resolve().parents[2]
 VERI = KOK / "veri" / "islenmis" / "artcilar_dis_faktorlu.csv"
 MODEL = KOK / "modeller"
 TABLO = KOK / "sonuclar" / "tablolar"
 GRAFIK = KOK / "sonuclar" / "grafikler"
+FAY = KOK / "veri" / "ham" / "fay" / "turkiye_faylar.geojson"
+# Fay hatları kaynağı: GEM Global Active Faults Database (GEMScienceTools/gem-global-active-faults,
+# CC BY-SA 4.0), Türkiye çevresine (enlem 34,5–43 / boylam 24,5–45,5) filtrelendi (17 Kasım 2026).
 
-ANA_RENK, GRI = "#1F5FA8", "#AEB7C0"     # 14 Kasım: USGS + kurumsal mavi esinli lacivert; koyu temada dolu/mavi şekiller
-RENK_VURGU = "#6CB2F2"                   # yazı olarak kullanılan vurgu mavisi (koyu zeminde daha okunur)
-RENK_ACIK, RENK_ACIK2 = "#182430", "#202D3B"    # koyu lacivert/gri kart zeminleri (önceki: açık mavi pastel)
-METIN_ACIK, METIN_ORTA, METIN_SOLUK = "#E7ECF1", "#9AA7B4", "#76828F"   # koyu zeminde açık/orta/soluk yazı
-CIZGI, TABAN_CUBUK = "#2A3642", "#232E3A"       # ince ayraç çizgisi ve nötr çubuk zemini
+st.session_state.setdefault("acik_tema", False)   # 17 Kasım: açık/koyu tema seçeneği (sayfa en üstünde değiştirilir)
+KOYU = not st.session_state["acik_tema"]
+if KOYU:
+    SAYFA_ZEMIN, SAYFA_YAZI = "#000000", "#E7ECF1"            # koyu: siyah sayfa zemini
+    ANA_RENK, GRI = "#1F5FA8", "#AEB7C0"     # 14 Kasım: USGS + kurumsal mavi esinli lacivert; koyu temada dolu/mavi şekiller
+    RENK_VURGU = "#6CB2F2"                   # yazı olarak kullanılan vurgu mavisi (koyu zeminde daha okunur)
+    RENK_ACIK, RENK_ACIK2 = "#182430", "#202D3B"    # koyu lacivert/gri kart zeminleri (önceki: açık mavi pastel)
+    METIN_ACIK, METIN_ORTA, METIN_SOLUK = "#E7ECF1", "#9AA7B4", "#76828F"   # koyu zeminde açık/orta/soluk yazı
+    CIZGI, TABAN_CUBUK = "#2A3642", "#232E3A"       # ince ayraç çizgisi ve nötr çubuk zemini
+else:
+    SAYFA_ZEMIN, SAYFA_YAZI = "#FFFFFF", "#1A2430"            # açık: beyaz sayfa zemini
+    ANA_RENK, GRI = "#1F5FA8", "#6B7280"
+    RENK_VURGU = "#1F5FA8"                   # açık zeminde koyu/doygun mavi daha okunur
+    RENK_ACIK, RENK_ACIK2 = "#F2F4F7", "#E8ECF1"    # açık gri kart zeminleri
+    METIN_ACIK, METIN_ORTA, METIN_SOLUK = "#1A2430", "#5B6B7A", "#7C8A97"   # açık zeminde koyu/orta/soluk yazı
+    CIZGI, TABAN_CUBUK = "#DCE1E6", "#EEF1F4"       # ince ayraç çizgisi ve nötr çubuk zemini
 SINODIK_AY, REF_YENI_AY = 29.530588853, pd.Timestamp("2000-01-06 18:14", tz="UTC")  # dis_faktorler.py ile aynı
+AY_FORMUL_NOT = "Ay evresi = ((t − t₀) / 29,53 gün) mod 1 · 0 = yeni ay, 0,5 = dolunay"
 TR = {  # Türkiye ana depremleri (USGS ComCat değerleri)
     "Kahramanmaras_2023": dict(ad="Kahramanmaraş 2023", uzun="Kahramanmaraş – 6 Şubat 2023 (M 7,8)",
                                m=7.8, d=10.0, en=37.2256, bo=37.0143),
@@ -58,6 +78,22 @@ if (!window.parent.document.querySelector('meta[name="google"]')) {
 }
 </script>""", height=0)
 st.markdown(f"""<style>
+.stApp {{background-color:{SAYFA_ZEMIN} !important; color:{SAYFA_YAZI}}}
+[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"],
+[data-testid="stBottomBlockContainer"], [data-testid="stSidebar"] {{background-color:{SAYFA_ZEMIN} !important}}
+[data-testid="stAppViewContainer"] {{color:{SAYFA_YAZI}}}
+.stTabs [data-baseweb="tab"] {{color:{METIN_ORTA}}}
+.stTabs [aria-selected="true"] {{color:{RENK_VURGU} !important}}
+[data-testid="stCaptionContainer"] {{color:{METIN_SOLUK} !important}}
+[data-testid="stCaptionContainer"] p {{color:{METIN_SOLUK} !important}}
+[data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"] {{color:{METIN_SOLUK}}}
+.stSlider label p, .stRadio label p {{color:{METIN_ACIK} !important}}
+[data-testid="stWidgetLabel"] p {{color:{METIN_ACIK} !important}}
+[data-testid="stVerticalBlockBorderWrapper"] {{background-color:transparent}}
+[data-testid="stBaseButton-pills"] {{background-color:{RENK_ACIK} !important; color:{METIN_ACIK} !important;
+                                      border-color:{CIZGI} !important}}
+[data-testid="stBaseButton-pills"] p {{color:{METIN_ACIK} !important}}
+[data-testid="stVerticalBlockBorderWrapper"] > div {{border-color:{CIZGI} !important}}
 .sonuc-etiket {{font-size:0.9rem; color:{METIN_ORTA}; margin:0}}
 .sonuc-sayi {{font-size:3.2rem; font-weight:600; color:{RENK_VURGU}; line-height:1.1; margin:0.2rem 0 0.8rem}}
 .cubuk {{position:relative; height:10px; background:{TABAN_CUBUK}; border-radius:5px; margin-top:0.4rem}}
@@ -75,7 +111,8 @@ st.markdown(f"""<style>
             border-left:5px solid {RENK_VURGU}; padding:0.2rem 0 0.2rem 0.8rem; margin-bottom:0.6rem}}
 .dis-bant h4 {{margin:0; padding:0; font-size:1.15rem}}
 .rozet {{background:{RENK_ACIK}; color:{RENK_VURGU}; font-size:0.8rem; padding:0.25rem 0.7rem; border-radius:6px}}
-.faktor {{background:{RENK_ACIK}; color:{METIN_ACIK}; border-radius:10px; padding:0.7rem 0.5rem 0.3rem; text-align:center}}
+.faktor {{background:{RENK_ACIK}; color:{METIN_ACIK}; border-radius:10px; padding:0.7rem 0.5rem 0.3rem;
+          text-align:center; margin-bottom:0.6rem}}
 .faktor .ad {{font-size:0.85rem; color:{METIN_ORTA}; margin:0}}
 .faktor .simge {{line-height:1.15; margin:0.3rem 0; color:{RENK_VURGU}}}
 .faktor .simge svg {{display:block; margin:0 auto}}
@@ -137,6 +174,21 @@ def veriyi_yukle(degisim):              # degisim: dosya tarihi; veri dosyası d
     df["artci_zaman"] = pd.to_datetime(df["artci_zaman"], utc=True, format="ISO8601")
     egitim_ort = df.loc[df.turkiye_vakasi.isna(), "artci_buyukluk"].mean()
     return df[df.turkiye_vakasi.notna()].copy(), float(egitim_ort)
+
+
+@st.cache_data
+def fay_hatlarini_yukle():
+    """GEM Global Active Faults Database'den Türkiye çevresine filtrelenmiş fay çizgileri (lat, lon listeleri)."""
+    import json
+    with open(FAY, encoding="utf-8") as f:
+        gj = json.load(f)
+    cizgiler = []
+    for feat in gj["features"]:
+        geom = feat["geometry"]
+        parcalar = geom["coordinates"] if geom["type"] == "MultiLineString" else [geom["coordinates"]]
+        for parca in parcalar:
+            cizgiler.append(([p[1] for p in parca], [p[0] for p in parca]))
+    return cizgiler
 
 
 def tahmin(paket, X):
@@ -211,6 +263,52 @@ def gelgit_olcek(g):
     return f"{durum} (−95 … +185)"
 
 
+RENK_ARTI, RENK_EKSI = "#E24B4A", ANA_RENK          # SHAP: tahmini yükselten / düşüren katkı
+
+
+def shap_selale(paket, satir, yukseklik=360):
+    """Tek bir tahminin SHAP şelale grafiği: başlangıç + en büyük 6 katkı + diğerleri = tahmin."""
+    baz, parcalar, son = shap_tek(paket, satir)
+    ilk, kalan = parcalar[:6], parcalar[6:]
+    def deger_yazi(g, v):
+        if pd.isna(v):
+            return "yok"
+        if abs(v) >= 1000:
+            return f"{v:,.0f}".replace(",", ".")
+        return sayi(v, 0) if float(v).is_integer() else sayi(v, 2)
+    adlar = [f"{SHAP_AD.get(g, g)} = {deger_yazi(g, v)}" for g, v, _ in ilk]
+    katki = [k for _, _, k in ilk]
+    if kalan:
+        adlar.append(f"Diğer {len(kalan)} girdi")
+        katki.append(sum(k for _, _, k in kalan))
+    fig = go.Figure(go.Waterfall(
+        orientation="h", measure=["absolute"] + ["relative"] * len(katki) + ["total"],
+        y=["Başlangıç (ortalama tahmin)"] + adlar + ["Tahmin"], x=[baz] + katki + [0],
+        text=[sayi(baz)] + [("+" if k >= 0 else "−") + sayi(abs(k), 3) for k in katki] + [sayi(son)],
+        textposition="outside", textfont=dict(color=METIN_ACIK),
+        increasing=dict(marker=dict(color=RENK_ARTI)), decreasing=dict(marker=dict(color=RENK_EKSI)),
+        totals=dict(marker=dict(color=GRI)), connector=dict(line=dict(color=CIZGI, width=1)),
+        hovertemplate="%{y}<br>%{text}<extra></extra>"))
+    adimlar = np.cumsum([baz] + katki)
+    alt, ust = min(adimlar.min(), son), max(adimlar.max(), son)
+    pay = max(0.08, (ust - alt) * 0.35)
+    fig.update_layout(height=yukseklik, margin=dict(l=10, r=10, t=10, b=10), showlegend=False,
+                      xaxis=dict(range=[alt - pay, ust + pay], title="Büyüklük (M)", gridcolor=CIZGI,
+                                 zeroline=False, linecolor=CIZGI),
+                      yaxis=dict(autorange="reversed", showgrid=False, linecolor=CIZGI, tickfont=dict(size=12)),
+                      plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                      font=dict(color=METIN_ORTA), separators=",.")
+    return fig, baz, parcalar, son
+
+
+@st.cache_data
+def shap_tablolari(degisim):            # degisim: dosya tarihi; shap_analizi.py yeniden çalışınca önbellek yenilenir
+    onem_dosya, ornek_dosya = TABLO / "shap_onemi.csv", TABLO / "shap_ornek.csv"
+    if not (onem_dosya.exists() and ornek_dosya.exists()):
+        return None, None
+    return pd.read_csv(onem_dosya), pd.read_csv(ornek_dosya)
+
+
 modeller = modelleri_yukle(max((MODEL / f"en_iyi_model_{h}.joblib").stat().st_mtime for h in "AB"))
 turkiye, egitim_ort = veriyi_yukle(VERI.stat().st_mtime)
 sonuc = pd.read_csv(TABLO / "model_sonuclari.csv")
@@ -223,7 +321,7 @@ ml_B = sonuc[sonuc.yaklasim.str.startswith("B") & sonuc.model.isin(["Random Fore
     .sort_values("MAE").reset_index(drop=True)                   # B'deki makine öğrenmesi modelleri, iyiden kötüye
 MAE = float(satir_B.MAE)          # ana tahmin B modelinden (Ay, gelgit ve hava dahil)
 
-DEPREMLER = list(TR) + ["kendi"]
+DEPREMLER = list(TR)
 ZAMAN_AN = {"İlk 1 saat": "30. dakika", "İlk gün": "12. saat", "İlk hafta": "84. saat (3,5. gün)",
             "İlk ay": "10. gün"}                                                    # modele giden anın okunur hali
 ZAMAN = {"İlk 1 saat": (0.5, 0.0, 1.0), "İlk gün": (12.0, 1.0, 24.0),
@@ -243,6 +341,9 @@ def secim(etiket, secenekler, anahtar, varsayilan, fmt=None):
     """Tıklanır seçenek grubu. Seçili düğmeye tekrar basılırsa seçim kalkmaz, önceki seçim geri gelir."""
     onceki = f"_{anahtar}_onceki"
     st.session_state.setdefault(onceki, varsayilan)
+    if st.session_state[onceki] not in secenekler:          # listeden çıkarılmış eski bir seçim kalmışsa
+        st.session_state[onceki] = varsayilan
+        st.session_state.pop(anahtar, None)
     if anahtar in st.session_state and st.session_state[anahtar] is None:
         st.session_state[anahtar] = st.session_state[onceki]
     v = st.pills(etiket, secenekler, key=anahtar, format_func=fmt or (lambda x: x),
@@ -270,12 +371,16 @@ def hava_etiketi(sicaklik, yagis):
     return "☀️ Açık"
 
 
-st.markdown("""<div class="ust-baslik">
-  <div class="ust-rozet">🌍</div>
-  <div>
-    <h1>Artçı Deprem Büyüklüğünün Makine Öğrenmesi ile Tahmini</h1>
-  </div>
-</div>""", unsafe_allow_html=True)
+ust_sol, ust_sag = st.columns([6, 1.4])
+with ust_sol:
+    st.markdown("""<div class="ust-baslik">
+      <div class="ust-rozet">🌍</div>
+      <div>
+        <h1>Artçı Deprem Büyüklüğünün Makine Öğrenmesi ile Tahmini</h1>
+      </div>
+    </div>""", unsafe_allow_html=True)
+with ust_sag:
+    st.toggle(("🌙" if KOYU else "☀️") + " Tema", key="acik_tema")
 
 sekme1, sekme2, sekme3 = st.tabs(["Tahmin", "Türkiye örnekleri", "Sonuçlar"])
 
@@ -305,7 +410,7 @@ with sekme1:
             saat, z_alt, z_ust = ZAMAN[zam]
             km, u_alt, u_ust = UZAK[uz]
 
-            adim(2, "🌙 O andaki dış koşullar", "projenin özgün kısmı")
+            adim(2, "🌙 O andaki dış koşullar")
             if kendi:
                 # Gerçek veri yok: koşulları kullanıcı seçer
                 st.caption("Kendi değerlerinde gerçek veri yok; koşulları sen seç.")
@@ -335,6 +440,7 @@ with sekme1:
                 faktor_kart(c[1], "Basınç", ICON_BASINC, f"{sayi(bas, 0)} hPa")
                 faktor_kart(c[2], "Yağış", ICON_YAGMUR if yag > 0 else ICON_GUNES, f"{sayi(yag, 1)} mm")
                 st.caption(f"Gerçek veri · {ZAMAN_AN[zam]} ({an.strftime('%d.%m.%Y %H:%M')} UTC)")
+                st.caption(AY_FORMUL_NOT)
 
                 once = seq[seq.zaman_farki_saat < saat]          # sadece seçilen andan ÖNCEKİ gerçek artçılar
                 n = len(once)
@@ -382,7 +488,6 @@ with sekme1:
                                     f"{sayi(girdi['onceki_max'], 1)}" if nn else "henüz yok (bu ilk artçı)", False),
                 ("Dış faktörler", "yukarıda seçtiğin Ay, gelgit ve hava durumu" if kendi else "yukarıdaki 6 kart (Ay, gelgit ve hava durumu)", True),
             ]), unsafe_allow_html=True)
-            st.caption("İlk dört satır proje konusunda istenen girdiler; son satır projenin özgün katkısı.")
 
             with st.expander("Teknik ayrıntılar"):
                 bos = lambda v, n=2: "–" if pd.isna(v) else sayi(v, n)
@@ -399,12 +504,9 @@ with sekme1:
                               bos(girdi["onceki_ort"]), bos(girdi["onceki_max"], 1),
                               bos(girdi["onceki_artcidan_saat"], 1), bos(ay_deger), bos(ay_km, 0), bos(gel, 1),
                               bos(sic, 1), bos(bas, 0), bos(yag, 1)]}), hide_index=True, use_container_width=True)
-                st.caption(f"Model: {EN_IYI} ({AYAR}), Yaklaşım B (sismik + dış faktör). Seçilen aralık için temsilî an "
-                           f"({ZAMAN_AN[zam]}) ve uzaklık ({sayi(km, 0)} km) kullanılır. Türkiye depremlerinde artçı "
-                           "derinliği ana deprem derinliği alınır; önceki artçı bilgileri seçilen andan önceki gerçek "
-                           "artçılardan hesaplanır. Ay evresi, Ay'ın uzaklığı ve gelgit kuvveti astronomik olarak "
-                           "hesaplanır (PyEphem); sıcaklık, basınç (deniz seviyesi) ve yağış Open-Meteo / ERA5 "
-                           "arşivinden, ana deprem konumu için alınır.")
+                st.caption(f"Model: {EN_IYI} ({AYAR}), sismik + dış faktör. Seçilen aralık için {ZAMAN_AN[zam]} ve "
+                           f"{sayi(km, 0)} km kullanılır; önceki artçılar bu andan önce olanlardır. Artçı derinliği olarak "
+                           "ana deprem derinliği alınır. Ay: formül ve PyEphem · hava: ERA5.")
 
     X = pd.DataFrame([girdi])
     pA, pB = float(tahmin(modeller["A"], X)[0]), float(tahmin(modeller["B"], X)[0])
@@ -427,17 +529,21 @@ with sekme1:
                 if len(g):
                     ort = g.artci_buyukluk.mean()
                     sapma = pB - ort
-                    yon = "yüksek" if sapma > 0 else "düşük"
+                    # 1 ondalığa yuvarlanınca fark 0,0 çıkabiliyor; o zaman "düşük/yüksek" yön kelimesi
+                    # mantıksız olur (yönsüz, nötr bir cümleye geçilir).
+                    if round(abs(sapma), 1) == 0:
+                        model_cumle = "Model gerçeğe çok yakın tahmin etti."
+                    else:
+                        yon = "yüksek" if sapma > 0 else "düşük"
+                        model_cumle = f"Model <b>{sayi(abs(sapma), 1)} {yon}</b> tahmin etti."
                     if len(g) == 1:
                         gercek_deger = sayi(ort, 1)
-                        gercek_cumle = (f"Seçilen aralıkta ({nerede}) <b>1 artçı</b> oldu. Model "
-                                        f"<b>{sayi(abs(sapma))} {yon}</b> tahmin etti.")
+                        gercek_cumle = f"Seçilen aralıkta ({nerede}) <b>1 artçı</b> oldu. {model_cumle}"
                     else:
-                        gercek_deger = sayi(ort)
+                        gercek_deger = sayi(ort, 1)
                         gercek_etiket = "Gerçekte olan (ortalama)"
                         gercek_cumle = (f"Seçilen aralıkta ({nerede}) <b>{len(g)} artçı</b> oldu; gerçek değer onların "
-                                        f"ortalaması (en büyüğü {sayi(g.artci_buyukluk.max(), 1)}). Model "
-                                        f"<b>{sayi(abs(sapma))} {yon}</b> tahmin etti.")
+                                        f"ortalaması (en büyüğü {sayi(g.artci_buyukluk.max(), 1)}). {model_cumle}")
                 else:
                     gercek_deger, gercek_sinif = "Artçı olmadı", " kisa"
                     gercek_cumle = f"Seçilen aralıkta ({nerede}) karşılaştırma yok."
@@ -447,16 +553,28 @@ with sekme1:
             cumle_disarda = "" if gercek_sinif else f"<p style='margin:0.8rem 0 0.2rem'>{gercek_cumle}</p>"
             st.markdown(f"""
 <div class="ikili">
-  <div><p class="sonuc-etiket">Model tahmini</p><p class="ikili-sayi vurgu">{sayi(pB)}</p></div>
+  <div><p class="sonuc-etiket">Model tahmini</p><p class="ikili-sayi vurgu">{sayi(pB, 1)}</p></div>
   <div><p class="sonuc-etiket">{gercek_etiket}</p><p class="ikili-sayi{gercek_sinif}">{gercek_deger}</p></div>
   {ikili_not}
 </div>
 {cumle_disarda}
 <p class="kucuk">Modelin ortalama sapması ± {sayi(MAE)}.</p>
 <hr class="ayrac">
-<p style="margin:0">Dış faktörler olmasaydı tahmin <b>{sayi(pA)}</b> olurdu (fark {sayi(abs(fark))}). {etki}</p>
-<p class="not">Araştırma demosudur; kesin tahmin veya erken uyarı değildir.</p>
+<p style="margin:0">Dış faktörler olmasaydı tahmin <b>{sayi(pA, 1)}</b> olurdu (fark {sayi(abs(fark))}). {etki}</p>
 """, unsafe_allow_html=True)
+
+        with st.container(border=True):
+            adim(4, "Model bu tahmini neden yaptı?", "SHAP")
+            sel, baz, parcalar, _ = shap_selale(modeller["B"], girdi)
+            st.plotly_chart(sel, use_container_width=True)
+            g0, _, k0 = parcalar[0]
+            dk = sum(k for g, _, k in parcalar if g in DIS_FAKTOR)
+            st.markdown(f"<p class='kucuk'>Model önce ortalama tahminden ({sayi(baz)}) başlıyor; her girdi tahmini "
+                        f"<span style='color:{RENK_ARTI}'>yukarı</span> ya da <span style='color:{RENK_VURGU}'>aşağı"
+                        f"</span> itiyor. Bu tahminde en büyük etki <b>{SHAP_AD.get(g0, g0).lower()}</b> girdisinden "
+                        f"geliyor ({'+' if k0 >= 0 else '−'}{sayi(abs(k0), 2)}). Dış faktörlerin bu tahmine toplam "
+                        f"katkısı {'+' if dk >= 0 else '−'}{sayi(abs(dk), 3)}.</p>",
+                        unsafe_allow_html=True)
 
 
 # ================================================================== 2) Türkiye örnekleri
@@ -474,8 +592,6 @@ def vaka_ozeti(v):
 
 
 with sekme2:
-    st.markdown("Model bu üç depremi **eğitimde hiç görmedi**. **Basit yöntem:** bir sonraki artçının, önceki "
-                "artçıların ortalaması kadar olacağını varsaymak. **Sapma** küçük olan daha iyi.")
     vaka = secim("Deprem", list(TR), "sec_vaka", list(TR)[0], lambda k: TR[k]["ad"])
     ozet = {v: vaka_ozeti(v) for v in TR}
 
@@ -521,6 +637,13 @@ with sekme2:
     with h1:
         st.markdown("**Harita:** artçıların yeri ve sapması")
         harita = go.Figure()
+        fay_lat, fay_lon = [], []
+        for la, lo in fay_hatlarini_yukle():
+            fay_lat += la + [None]
+            fay_lon += lo + [None]
+        harita.add_trace(go.Scattermapbox(lat=fay_lat, lon=fay_lon, mode="lines", name="Fay hattı",
+                                          line=dict(color="#B9433F", width=1.3), opacity=0.65,
+                                          hoverinfo="skip"))
         harita.add_trace(go.Scattermapbox(lat=[t["en"]], lon=[t["bo"]], mode="markers", hoverinfo="skip",
                                           marker=dict(size=24, color="white")))      # beyaz halka: ana deprem belirgin olsun
         harita.add_trace(go.Scattermapbox(lat=[t["en"]], lon=[t["bo"]], mode="markers+text", name="Ana deprem",
@@ -532,7 +655,7 @@ with sekme2:
             marker=dict(size=7 + (d.artci_buyukluk - 4.5) * 8, color=d.hata.abs(), cmin=0, cmax=0.8,
                         colorscale=[[0, "#639922"], [0.4, "#EF9F27"], [1, "#E24B4A"]],
                         colorbar=dict(title="Sapma", thickness=10)),
-            text=[f"Gerçek {sayi(a)} · Tahmin {sayi(b)} · {sure_sonra(c)}"
+            text=[f"Gerçek {sayi(a, 1)} · Tahmin {sayi(b, 1)} · {sure_sonra(c)}"
                   for a, b, c in zip(d.artci_buyukluk, d.tahmin, d.zaman_farki_saat)],
             hoverinfo="text"))
         # Yakınlaşma: harita, ana deprem + bütün artçıları sığdıracak kadar yakından baksın
@@ -545,8 +668,8 @@ with sekme2:
                              height=400, margin=dict(l=0, r=0, t=0, b=0), showlegend=False,
                              paper_bgcolor="rgba(0,0,0,0)", font=dict(color=METIN_ORTA))
         st.plotly_chart(harita, use_container_width=True)
-        st.caption("Lacivert nokta: ana deprem · Büyük nokta: büyük artçı · Renk: yeşil az, kırmızı çok sapma. "
-                   "Harita için internet gerekir.")
+        st.caption("Lacivert nokta: ana deprem · Büyük nokta: büyük artçı · Renk: yeşil az, kırmızı çok sapma · "
+                   "Kırmızı çizgi: bilinen fay hattı (GEM Global Active Faults Database). Harita için internet gerekir.")
     with h2:
         st.markdown("**Zaman içinde:** gerçek büyüklük ve tahmin")
         fig = go.Figure()
@@ -557,7 +680,7 @@ with sekme2:
         fig.add_trace(go.Scatter(x=d.zaman_farki_saat, y=d.basit, mode="lines", name="Basit yöntem",
                                  line=dict(color="#B4B2A9", dash="dot")))
         fig.add_annotation(x=np.log10(en_buyuk.zaman_farki_saat), y=en_buyuk.artci_buyukluk,
-                           text=f"En büyük artçı M {sayi(en_buyuk.artci_buyukluk, 1)}<br>tahmin {sayi(en_buyuk.tahmin)}",
+                           text=f"En büyük artçı M {sayi(en_buyuk.artci_buyukluk, 1)}<br>tahmin {sayi(en_buyuk.tahmin, 1)}",
                            showarrow=True, arrowhead=0, ay=10, font=dict(size=11, color=METIN_ACIK),
                            arrowcolor=METIN_ORTA,
                            # nokta grafiğin sağ yarısındaysa yazı sola, değilse sağa yazılır (kenarda kesilmesin)
@@ -575,17 +698,35 @@ with sekme2:
                           yaxis=dict(gridcolor=CIZGI, zerolinecolor=CIZGI, linecolor=CIZGI))
         st.plotly_chart(fig, use_container_width=True)
 
-    # Ne görüyoruz? – iki cümle
+    # Ne görüyoruz? – iki ayrı, etiketli bulgu (sadece bu deprem için)
     if hB > hA + 0.005:
-        ab = (f"Ay, gelgit ve hava durumu bu depremde tahmini iyileştirmedi (onlarsız sapma {sayi(hA)}, "
-              f"onlarla {sayi(hB)}).")
+        ab = (f"Bu depremde belirgin bir katkısı olmadı: sapma onlar olmadan {sayi(hA)}, onlarla {sayi(hB)} "
+              f"— fark çok küçük.")
     elif hB < hA - 0.005:
-        ab = (f"Ay, gelgit ve hava durumu bu depremde sapmayı çok az azalttı ({sayi(hA)} → {sayi(hB)}).")
+        ab = f"Bu depremde az da olsa katkı sağladı: sapma onlar olmadan {sayi(hA)}, onlarla {sayi(hB)}."
     else:
-        ab = "Ay, gelgit ve hava durumu bu depremde tahmini değiştirmedi."
-    st.markdown(f"<div class='ozet-kutu'><b>Ne görüyoruz?</b> Model ortalama büyüklükteki artçıları yakalıyor, "
-                f"büyükleri kaçırıyor: en büyük artçı {sayi(en_buyuk.artci_buyukluk, 1)} iken tahmin "
-                f"{sayi(en_buyuk.tahmin)} oldu. {ab}</div>", unsafe_allow_html=True)
+        ab = "Bu depremde etkisi olmadı: sapma hemen hemen aynı kaldı."
+    st.markdown(f"""<div class='ozet-kutu'>
+<b>Ne görüyoruz?</b>
+<p style='margin:0.5rem 0 0'>📉 <b>Sınırlılık: en büyük artçı {"düşük" if en_buyuk.tahmin < en_buyuk.artci_buyukluk else "yüksek"}
+tahmin edildi.</b> Bu depremin en büyük artçısı gerçekte M {sayi(en_buyuk.artci_buyukluk, 1)} iken model
+M {sayi(en_buyuk.tahmin, 1)} tahmin etti.</p>
+<p style='margin:0.4rem 0 0'>🌙 <b>Ay, gelgit ve hava durumu:</b> {ab}</p>
+</div>""", unsafe_allow_html=True)
+    if vaka == "Kahramanmaras_2023" and en_buyuk.artci_buyukluk > 7:
+        st.caption("Not: Bu artçı, ana depremden ~9 saat sonra olan M 7,5 Elbistan depremi — ayrı bir ana deprem "
+                   "açmıyor, çünkü pencereye düşen bu büyük deprem, en büyük ana deprem kuralına göre M 7,8'in "
+                   "artçısı sayılıyor.")
+
+    yon_eb = "düşük" if en_buyuk.tahmin < en_buyuk.artci_buyukluk else "yüksek"
+    with st.expander(f"En büyük artçı neden {yon_eb} tahmin edildi? (SHAP)"):
+        sel, baz, parcalar, son = shap_selale(modeller["B"], en_buyuk)
+        st.plotly_chart(sel, use_container_width=True)
+        st.markdown(f"<p class='kucuk'>Gerçek büyüklük M {sayi(en_buyuk.artci_buyukluk, 1)}, model tahmini "
+                    f"M {sayi(son, 1)}. Bütün girdilerin katkıları toplandığında tahmin, ortalama tahminden ({sayi(baz)}) "
+                    f"sadece {sayi(abs(son - baz), 2)} uzaklaştı: girdilerde bu artçının büyük olacağını gösteren güçlü "
+                    f"bir işaret yok. Model bu yüzden büyük artçıları ortalamaya yakın tahmin ediyor.</p>",
+                    unsafe_allow_html=True)
 
     with st.expander("Tüm artçıların tablosu (dış koşullar dahil)"):
         tablo = d[["artci_zaman", "zaman_farki_saat", "uzaklik_km", "artci_buyukluk", "tahmin", "hata",
@@ -608,7 +749,8 @@ with sekme2:
             "Sapma – basit yöntem": [round(ozet[v][3], 3) for v in TR]}), hide_index=True, use_container_width=True)
         st.caption(f"Model: {EN_IYI} ({AYAR}). Sapma = ortalama mutlak hata (MAE). Basit yöntem: önceki artçıların ortalaması "
                    "(ilk artçıda eğitim verisinin ortalaması). Her artçı, sadece o ana kadar bilinen bilgilerle "
-                   "tahmin edildi. Ay değerleri astronomik hesap (PyEphem), hava Open-Meteo / ERA5.")
+                   "tahmin edildi. Ay evresi formülle; Ay'ın uzaklığı ve gelgit PyEphem ile astronomik hesap; "
+                   "hava Open-Meteo / ERA5.")
 
 # ================================================================== 3) Sonuçlar
 with sekme3:
@@ -618,13 +760,19 @@ with sekme3:
     kart(r[0], "Model basit yöntemden iyi mi?", f"Evet, %{iyilesme:.0f}",
          f"sapma {sayi(taban_mae, 3)} → {sayi(MAE, 3)} · hedef %10 idi")
     m1, m2, m3 = ml_B.model                                    # m1 en iyi
-    if ml_B.MAE[1] - ml_B.MAE[0] < ml_B.MAE_std[0]:          # ikinci, ölçüm oynamasından daha yakın → berabere
-        EN_IYI_YAZI = f"{m1} ve {m2} berabere"
-        kart(r[1], "En iyi model hangisi?", f"{m1} ve {m2}", f"berabere; {m3} biraz geride")
-    else:
-        EN_IYI_YAZI = f"en iyisi {m1}"
-        kart(r[1], "En iyi model hangisi?", m1, f"{m2} ve {m3} biraz geride")
-    kart(r[2], "Ay, gelgit ve hava durumu işe yaradı mı?", "Hayır",
+    # ikinci, ölçüm oynamasından daha yakınsa berabere sayılır (grafik açıklamasında kullanılır)
+    EN_IYI_YAZI = f"{m1} ve {m2} berabere" if ml_B.MAE[1] - ml_B.MAE[0] < ml_B.MAE_std[0] else f"en iyisi {m1}"
+    mae_B = dict(zip(ml_B.model, ml_B.MAE))
+    diger = m2 if m1 == EN_IYI else m1
+    hib_dosya = TABLO / "hibrit_sonuclari.csv"                    # kod/merve_model/hibrit_model.py çıktısı
+    hib = pd.read_csv(hib_dosya) if hib_dosya.exists() else sonuc.iloc[0:0]
+    hib = hib[hib.model.str.startswith("Hibrit")].assign(model="Hibrit")
+    hb = hib[hib.yaklasim.str.startswith("B")]
+    hibrit_yazi = (f"üç modelin ortalaması olan hibrit ({sayi(float(hb.MAE.iloc[0]), 4)}) ve " if len(hb) else "")
+    kart(r[1], "En iyi model hangisi?", EN_IYI,
+         f"En düşük sapmayı verdi ({sayi(MAE, 4)}). {diger} neredeyse eşit; {hibrit_yazi}Random Forest "
+         f"({sayi(mae_B['Random Forest'], 4)}) biraz geride.")
+    kart(r[2], "Ay, gelgit ve hava durumu işe yaradı mı?", "Etkisi çok küçük",
          f"fark {sayi(abs(satir_A.MAE - satir_B.MAE), 4)}; ölçüm oynaması (± {sayi(satir_B.MAE_std, 3)}) bundan büyük")
 
     st.caption("5 katlı çapraz doğrulama · 40.264 artçı, 3.627 deprem dizisi · Türkiye depremleri hariç")
@@ -633,8 +781,12 @@ with sekme3:
         st.markdown("**Modellerin ortalama sapması** (küçük olan daha iyi)")
         sira = ["Önceki artçı ortalaması", "Doğrusal regresyon", "Random Forest", "XGBoost", "LightGBM"]
         etiket = ["Basit yöntem", "Doğrusal<br>regresyon", "Random<br>Forest", "XGBoost", "LightGBM"]
-        sA = sonuc[sonuc.yaklasim.str.startswith("A")].set_index("model")
-        sB = sonuc[sonuc.yaklasim.str.startswith("B")].set_index("model")
+        if len(hib):
+            sira.append("Hibrit")
+            etiket.append("Hibrit<br>(ortalama)")
+        tum = pd.concat([sonuc, hib], ignore_index=True)
+        sA = tum[tum.yaklasim.str.startswith("A")].set_index("model")
+        sB = tum[tum.yaklasim.str.startswith("B")].set_index("model")
         cub = go.Figure()
         cub.add_trace(go.Bar(name="Ay, gelgit ve hava durumu olmadan (A)", x=etiket, y=[sA.MAE[m] for m in sira],
                              marker_color="#B4B2A9",
@@ -654,10 +806,9 @@ with sekme3:
                           font=dict(color=METIN_ORTA),
                           legend=dict(orientation="h", y=1.1, x=0), separators=",.")
         st.plotly_chart(cub, use_container_width=True)
-        st.markdown("<p class='kucuk'>Gri ve lacivert çubuklar neredeyse aynı boyda: Ay, gelgit ve hava durumunu eklemek "
-                    "sapmayı değiştirmedi. Bütün makine öğrenmesi modelleri basit yöntemden daha az yanılıyor; "
-                    f"{EN_IYI_YAZI}. Modellerin ayarları Optuna ile seçildi. Çubukların üstündeki beyaz çizgiler, ölçümün kendi oynamasını (±) gösterir. "
-                    "Farklar görünsün diye dikey eksen 0,24'ten başlıyor.</p>", unsafe_allow_html=True)
+        st.markdown("<p class='kucuk'>Gri ve mavi çubuklar neredeyse aynı: Ay, gelgit ve hava sapmayı değiştirmedi. "
+                    f"Bütün modeller basit yöntemden iyi; {EN_IYI_YAZI}. Beyaz çizgiler ölçümün oynamasını gösterir; "
+                    "eksen 0,24'ten başlıyor.</p>", unsafe_allow_html=True)
     with g2:
         st.markdown("**Model neye bakıyor?** Girdilerin önemi")
         # 6 dış faktör tek tek görünürse çok küçük kalıp okunamıyor; tek "toplam" çubukta birleştirilir
@@ -684,35 +835,97 @@ with sekme3:
                           font=dict(color=METIN_ORTA))
         onm.data[0].showlegend = False
         st.plotly_chart(onm, use_container_width=True)
-        dis_sira = onem[onem.grup == "Dış faktör"].sira.min()
         st.markdown(f"<p class='kucuk'>Model en çok önceki artçıların ortalamasına, artçının derinliğine ve ana "
-                    f"depremin büyüklüğüne bakıyor. 6 dış faktörün hepsi birlikte bile toplam sismik girdilerin "
-                    f"çok gerisinde kalıyor (toplam %{sayi(dis_toplam, 1)}); tek tek en önemlisi {dis_sira}. sırada "
-                    f"({len(onem)} girdi içinde). Önem şöyle ölçüldü: bir girdi karıştırılınca modelin sapması ne "
-                    f"kadar artıyor. Çubukların ucundaki beyaz çizgiler, bu ölçümün kendi oynamasını (±) gösterir; "
-                    f"çizgi ne kadar uzunsa o girdinin öneminden o kadar az eminiz.</p>", unsafe_allow_html=True)
+                    f"deprem büyüklüğüne bakıyor. Altı dış faktörün toplam payı sadece %{sayi(dis_toplam, 0)}. Önem, bir "
+                    f"girdi karıştırılınca sapmanın ne kadar arttığıyla ölçüldü.</p>", unsafe_allow_html=True)
         with st.expander("6 dış faktörün kendi aralarındaki sırası"):
             dtab = onem[onem.grup == "Dış faktör"][["sira", "aciklama", "onem_%"]].reset_index(drop=True)
             dtab.columns = ["Sıra (17 içinde)", "Dış faktör", "Önem payı (%)"]
             st.dataframe(dtab, hide_index=True, use_container_width=True)
 
-    with st.container(border=True):
-        st.markdown(f"<p class='bolum-baslik'>Sınırlar ve finale kalanlar</p><p class='kucuk'>Model büyük "
-                    f"artçıları kaçırıyor; tahminleri ortalamaya yakın kalıyor (R² ≈ {sayi(satir_B.R2)}). "
-                    "Optuna ile ayar yapıldı ama sapma sadece biraz azaldı; verinin kendisi bir tavan koyuyor. "
-                    "Finalde: SHAP açıklamaları, güven aralığı, Türkiye vakalarının ayrıntılı analizi.</p>",
-                    unsafe_allow_html=True)
+    shap_dosyalar = [TABLO / "shap_onemi.csv", TABLO / "shap_ornek.csv"]
+    shap_onem, shap_ornek = shap_tablolari(max((f.stat().st_mtime for f in shap_dosyalar if f.exists()), default=0))
+    st.markdown("<hr class='ayrac'>", unsafe_allow_html=True)
+    st.markdown("**SHAP: model her tahminde hangi girdiye ne kadar bakıyor?**")
+    if shap_onem is None:
+        st.info("SHAP tabloları yok. Önce kod/hasan_arayuz/shap_analizi.py çalıştırılmalı.")
+    else:
+        sB_shap = shap_onem[shap_onem.yaklasim.str.startswith("B")].sort_values("sira")
+        ilk5 = sB_shap.head(5)
+        perm = onem.set_index("girdi")["sira"]
+        rho = sB_shap.assign(p=sB_shap.girdi.map(perm))[["sira", "p"]].corr(method="spearman").iloc[0, 1]
+        ortak = len(set(ilk5.girdi) & set(onem.sort_values("sira").girdi.head(5)))
+        # yuvarlanmış yüzdeler toplanınca %8,6 çıkıyordu; ham ortalama |SHAP| değerlerinden hesaplanır (makaleyle aynı: %8,5)
+        dis_shap = 100 * sB_shap.loc[sB_shap.grup == "Dış faktör", "ort_abs_shap"].sum() / sB_shap.ort_abs_shap.sum()
+        s1, s2 = st.columns(2, gap="large")
+        with s1:
+            st.markdown("<p class='kucuk'>En etkili 5 girdi (ortalama |SHAP|)</p>", unsafe_allow_html=True)
+            o = sB_shap.sort_values("ort_abs_shap")
+            sh = go.Figure(go.Bar(
+                x=o.ort_abs_shap, y=o.aciklama, orientation="h",
+                marker_color=[RENK_VURGU if s <= 5 else (ANA_RENK if gr == "Dış faktör" else "#B4B2A9")
+                              for s, gr in zip(o.sira, o.grup)],
+                text=[f"{s}." if s <= 5 else "" for s in o.sira], textposition="outside",
+                textfont=dict(color=METIN_ACIK),
+                hovertemplate="%{y}<br>ortalama |SHAP| %{x:.4f}<extra></extra>"))
+            sh.add_trace(go.Bar(x=[None], y=[None], name="En etkili 5", marker_color=RENK_VURGU))
+            sh.add_trace(go.Bar(x=[None], y=[None], name="Diğer sismik", marker_color="#B4B2A9"))
+            sh.add_trace(go.Bar(x=[None], y=[None], name="Dış faktör", marker_color=ANA_RENK))
+            sh.data[0].showlegend = False
+            sh.update_layout(height=470, margin=dict(l=10, r=30, t=40, b=10), separators=",.",
+                             legend=dict(orientation="h", y=1.1, x=0),
+                             xaxis=dict(title="Ortalama |SHAP| (büyüklük birimi)", gridcolor="#3A4552",
+                                        linecolor=CIZGI),
+                             yaxis=dict(tickfont=dict(size=11), showgrid=False, linecolor=CIZGI),
+                             plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                             font=dict(color=METIN_ORTA))
+            st.plotly_chart(sh, use_container_width=True)
+        with s2:
+            st.markdown("<p class='kucuk'>Her nokta bir artçı (2.000 artçılık örnek, ilk 10 girdi)</p>",
+                        unsafe_allow_html=True)
+            ust10 = sB_shap.head(10).girdi.tolist()[::-1]
+            rng = np.random.default_rng(0)
+            xs, ys, cs = [], [], []
+            for i, g in enumerate(ust10):
+                v = shap_ornek[f"{g}__shap"].to_numpy()
+                d_ = shap_ornek[f"{g}__deger"]
+                yuzde = d_.rank(pct=True).fillna(0.5).to_numpy()   # girdinin değeri: 0 düşük, 1 yüksek
+                xs.append(v); ys.append(i + rng.uniform(-0.32, 0.32, len(v))); cs.append(yuzde)
+            ari = go.Figure(go.Scattergl(
+                x=np.concatenate(xs), y=np.concatenate(ys), mode="markers",
+                marker=dict(size=4, opacity=0.6, color=np.concatenate(cs),
+                            colorscale=[[0, ANA_RENK], [0.5, "#B4B2A9"], [1, RENK_ARTI]],
+                            cmin=0, cmax=1,
+                            colorbar=dict(title="Girdinin<br>değeri", tickvals=[0.02, 0.98],
+                                          ticktext=["düşük", "yüksek"], thickness=10, len=0.8)),
+                hoverinfo="skip"))
+            ari.add_vline(x=0, line=dict(color=METIN_SOLUK, width=1))
+            ari.update_layout(height=470, margin=dict(l=10, r=10, t=40, b=10), separators=",.",
+                              xaxis=dict(title="SHAP değeri (tahmine katkı, M)", gridcolor="#3A4552",
+                                         zeroline=False, linecolor=CIZGI),
+                              yaxis=dict(tickvals=list(range(len(ust10))),
+                                         ticktext=[SHAP_AD.get(g, g) for g in ust10], tickfont=dict(size=11),
+                                         showgrid=False, zeroline=False, linecolor=CIZGI),
+                              plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                              font=dict(color=METIN_ORTA))
+            st.plotly_chart(ari, use_container_width=True)
+        st.markdown(
+            f"<p class='kucuk'>En etkili 5 girdi: {', '.join(a.lower() for a in ilk5.aciklama)}. SHAP sıralaması "
+            f"permütasyon önemiyle büyük ölçüde aynı (Spearman ρ = {sayi(rho)}; ilk 5'te {ortak} ortak girdi). "
+            f"İki yöntem farklı şeyi ölçüyor: permütasyon önemi bir girdinin <b>doğruluğa</b> katkısını, SHAP ise "
+            f"<b>tahmini ne kadar oynattığını</b> gösteriyor. Dış faktörlerin SHAP payı %{sayi(dis_shap, 1)}, "
+            f"permütasyon payı %{sayi(dis_toplam, 0)}: model bu girdileri biraz kullanıyor ama bu, doğruluğu "
+            f"artırmıyor. Sağdaki grafikte noktanın sağda olması tahmini yükselttiğini, rengi girdinin değerini "
+            f"gösterir.</p>", unsafe_allow_html=True)
 
     with st.expander("Teknik ayrıntılar"):
-        g = sonuc[["yaklasim", "model", "MAE", "MAE_std", "RMSE", "R2", "taban_gore_MAE_iyilesme_%"]].copy()
+        hib_tablo = hib.assign(model="Hibrit (RF + XGBoost + LightGBM ortalaması)",
+                               **{"taban_gore_MAE_iyilesme_%": hib["taban_gore_MAE_iyilesme_%"].round(1)})
+        # her yaklaşımın altına kendi hibrit satırı gelsin
+        g = pd.concat([pd.concat([sonuc[sonuc.yaklasim.str.startswith(h)], hib_tablo[hib_tablo.yaklasim.str.startswith(h)]])
+                       for h in "AB"], ignore_index=True)
+        g = g[["yaklasim", "model", "MAE", "MAE_std", "RMSE", "R2", "taban_gore_MAE_iyilesme_%"]].round(4)
         g.columns = ["Yaklaşım", "Model", "MAE", "MAE ±", "RMSE", "R²", "Basit yönteme göre iyileşme (%)"]
         st.dataframe(g, use_container_width=True, hide_index=True)
-        st.caption("Yaklaşım A: sadece sismik girdiler · Yaklaşım B: sismik + dış faktörler (Ay evresi, Ay'ın "
-                   "uzaklığı, gelgit kuvveti, sıcaklık, basınç, yağış). 5 katlı, dizi bazlı çapraz doğrulama: bir "
-                   "dizinin bütün artçıları aynı parçada. A ile B arasındaki fark, katlar arası oynamadan (MAE ±) "
-                   "küçük; yani dış faktörler belirgin bir iyileşme sağlamadı. Random Forest, XGBoost ve LightGBM "
-                   "ayarları Optuna ile iç içe doğrulamayla seçildi: her dış katta ayar, sadece o katın eğitim "
-                   "kısmında 3 katlı iç bölmeyle arandı; test kısmı ayar seçimine karışmadı.")
-        dis = onem[onem.grup == "Dış faktör"][["sira", "aciklama", "onem_%"]]
-        dis.columns = ["Sıra", "Dış faktör", "Önem payı (%)"]
-        st.dataframe(dis, use_container_width=True, hide_index=True)
+        st.caption("A: sadece sismik girdiler · B: sismik + Ay, gelgit ve hava. 5 katlı, dizi bazlı çapraz doğrulama "
+                   "(bir depremin bütün artçıları aynı parçada). Ayarlar Optuna ile, test verisi kullanılmadan seçildi.")

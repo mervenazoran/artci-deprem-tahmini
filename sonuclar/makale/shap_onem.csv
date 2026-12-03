@@ -1,0 +1,18 @@
+﻿shap_sira,girdi,aciklama,grup,ortalama_abs_SHAP,pay_%,permutasyon_sira
+1,onceki_ort,Önceki artçıların ortalaması,Sismik,0.05676,21.99384,1
+2,artci_derinlik,Artçı derinliği (km),Sismik,0.0437,16.93414,2
+3,ana_buyukluk,Ana deprem büyüklüğü,Sismik,0.02293,8.88632,3
+4,uzaklik_km,Ana şoka uzaklık (km),Sismik,0.02061,7.98537,8
+5,ana_enlem,Ana deprem enlemi,Sismik,0.02009,7.78597,6
+6,onceki_sayi,Önceki artçı sayısı,Sismik,0.01764,6.83727,7
+7,zaman_farki_saat,Ana şoktan geçen süre (saat),Sismik,0.01356,5.25458,4
+8,onceki_artcidan_saat,Önceki artçıdan geçen süre,Sismik,0.01326,5.13651,5
+9,ana_boylam,Ana deprem boylamı,Sismik,0.01171,4.53604,9
+10,ana_derinlik,Ana deprem derinliği (km),Sismik,0.00989,3.83174,10
+11,onceki_max,Önceki en büyük artçı,Sismik,0.00776,3.00858,13
+12,sicaklik,Sıcaklık (°C),Dış faktör,0.00654,2.53346,11
+13,ay_uzaklik_km,Ay'ın Dünya'ya uzaklığı (km),Dış faktör,0.00409,1.58426,12
+14,ay_evresi,"Ay evresi (0 = yeni ay, 0,5 = dolunay)",Dış faktör,0.0036,1.39667,15
+15,gelgit_ugal,Gelgit kuvveti (µGal),Dış faktör,0.00243,0.94048,14
+16,basinc,Deniz seviyesi basıncı (hPa),Dış faktör,0.00241,0.93369,16
+17,yagis,Yağış (mm),Dış faktör,0.00109,0.42106,17

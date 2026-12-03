@@ -1,0 +1,18 @@
+﻿girdi,aciklama,deger,SHAP
+artci_derinlik,Artçı derinliği (km),7.432,0.1347
+onceki_ort,Önceki artçıların ortalaması,4.8375,-0.0458
+ana_enlem,Ana deprem enlemi,37.2256,-0.0342
+ana_buyukluk,Ana deprem büyüklüğü,7.8,0.0321
+ay_uzaklik_km,Ay'ın Dünya'ya uzaklığı (km),405093.5683,0.0126
+zaman_farki_saat,Ana şoktan geçen süre (saat),9.1207,-0.0118
+ana_boylam,Ana deprem boylamı,37.0143,-0.0113
+uzaklik_km,Ana şoka uzaklık (km),88.7461,-0.0105
+basinc,Deniz seviyesi basıncı (hPa),1000.0,0.0078
+onceki_max,Önceki en büyük artçı,6.7,-0.0066
+sicaklik,Sıcaklık (°C),5.4,-0.0065
+onceki_artcidan_saat,Önceki artçıdan geçen süre,1.0176,-0.0065
+ana_derinlik,Ana deprem derinliği (km),10.0,-0.005
+gelgit_ugal,Gelgit kuvveti (µGal),2.3979,-0.0041
+onceki_sayi,Önceki artçı sayısı,24.0,-0.0034
+yagis,Yağış (mm),0.7,-0.0034
+ay_evresi,"Ay evresi (0 = yeni ay, 0,5 = dolunay)",0.5234,0.0003

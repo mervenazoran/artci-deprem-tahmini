@@ -55,6 +55,23 @@ else:
     RENK_ACIK, RENK_ACIK2 = "#F2F4F7", "#E8ECF1"    # açık gri kart zeminleri
     METIN_ACIK, METIN_ORTA, METIN_SOLUK = "#1A2430", "#5B6B7A", "#7C8A97"   # açık zeminde koyu/orta/soluk yazı
     CIZGI, TABAN_CUBUK = "#DCE1E6", "#EEF1F4"       # ince ayraç çizgisi ve nötr çubuk zemini
+IZGARA = "#3A4552" if KOYU else "#E3E7EB"   # grafik ızgara çizgisi (8 Aralık: açık temada açık gri)
+
+
+def grafik(fig):
+    """Plotly grafiğini gösterir. 8 Aralık 2026: demo koyu Streamlit temasıyla başlatıldığı için
+    açık temada Streamlit'in grafik teması eksen yazılarını beyaza yakın boyuyordu (beyaz zeminde
+    okunmuyordu). Açık temada Streamlit teması kapatılıp eksen yazıları koyu renge ayarlanır;
+    koyu temada grafikler eskisi gibi kalır."""
+    if KOYU:
+        st.plotly_chart(fig, use_container_width=True)
+        return
+    fig.update_layout(template="plotly_white")
+    fig.update_xaxes(tickfont_color=METIN_ORTA, title_font_color=METIN_ORTA)
+    fig.update_yaxes(tickfont_color=METIN_ORTA, title_font_color=METIN_ORTA)
+    st.plotly_chart(fig, use_container_width=True, theme=None)
+
+
 SINODIK_AY, REF_YENI_AY = 29.530588853, pd.Timestamp("2000-01-06 18:14", tz="UTC")  # dis_faktorler.py ile aynı
 AY_FORMUL_NOT = "Ay evresi = ((t − t₀) / 29,53 gün) mod 1 · 0 = yeni ay, 0,5 = dolunay"
 TR = {  # Türkiye ana depremleri (USGS ComCat değerleri)
@@ -566,7 +583,7 @@ with sekme1:
         with st.container(border=True):
             adim(4, "Model bu tahmini neden yaptı?", "SHAP")
             sel, baz, parcalar, _ = shap_selale(modeller["B"], girdi)
-            st.plotly_chart(sel, use_container_width=True)
+            grafik(sel)
             g0, _, k0 = parcalar[0]
             dk = sum(k for g, _, k in parcalar if g in DIS_FAKTOR)
             st.markdown(f"<p class='kucuk'>Model önce ortalama tahminden ({sayi(baz)}) başlıyor; her girdi tahmini "
@@ -667,7 +684,7 @@ with sekme2:
         harita.update_layout(mapbox=dict(style="open-street-map", center=dict(lat=orta_en, lon=orta_bo), zoom=yakin),
                              height=400, margin=dict(l=0, r=0, t=0, b=0), showlegend=False,
                              paper_bgcolor="rgba(0,0,0,0)", font=dict(color=METIN_ORTA))
-        st.plotly_chart(harita, use_container_width=True)
+        grafik(harita)
         st.caption("Lacivert nokta: ana deprem · Büyük nokta: büyük artçı · Renk: yeşil az, kırmızı çok sapma · "
                    "Kırmızı çizgi: bilinen fay hattı (GEM Global Active Faults Database). Harita için internet gerekir.")
     with h2:
@@ -696,7 +713,7 @@ with sekme2:
                           font=dict(color=METIN_ORTA),
                           xaxis=dict(gridcolor=CIZGI, zerolinecolor=CIZGI, linecolor=CIZGI),
                           yaxis=dict(gridcolor=CIZGI, zerolinecolor=CIZGI, linecolor=CIZGI))
-        st.plotly_chart(fig, use_container_width=True)
+        grafik(fig)
 
     # Ne görüyoruz? – iki ayrı, etiketli bulgu (sadece bu deprem için)
     if hB > hA + 0.005:
@@ -721,7 +738,7 @@ M {sayi(en_buyuk.tahmin, 1)} tahmin etti.</p>
     yon_eb = "düşük" if en_buyuk.tahmin < en_buyuk.artci_buyukluk else "yüksek"
     with st.expander(f"En büyük artçı neden {yon_eb} tahmin edildi? (SHAP)"):
         sel, baz, parcalar, son = shap_selale(modeller["B"], en_buyuk)
-        st.plotly_chart(sel, use_container_width=True)
+        grafik(sel)
         st.markdown(f"<p class='kucuk'>Gerçek büyüklük M {sayi(en_buyuk.artci_buyukluk, 1)}, model tahmini "
                     f"M {sayi(son, 1)}. Bütün girdilerin katkıları toplandığında tahmin, ortalama tahminden ({sayi(baz)}) "
                     f"sadece {sayi(abs(son - baz), 2)} uzaklaştı: girdilerde bu artçının büyük olacağını gösteren güçlü "
@@ -800,12 +817,12 @@ with sekme3:
                              hovertemplate="%{x}<br>sapma %{y:.4f}<extra>B</extra>"))
         cub.update_layout(barmode="group", height=400, margin=dict(l=10, r=10, t=10, b=10),
                           yaxis=dict(range=[0.24, 0.31], title="Ortalama sapma", tickformat=".2f",
-                                     gridcolor="#3A4552", zeroline=False, linecolor=CIZGI),
+                                     gridcolor=IZGARA, zeroline=False, linecolor=CIZGI),
                           xaxis=dict(showgrid=False, linecolor=CIZGI),
                           plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
                           font=dict(color=METIN_ORTA),
                           legend=dict(orientation="h", y=1.1, x=0), separators=",.")
-        st.plotly_chart(cub, use_container_width=True)
+        grafik(cub)
         st.markdown("<p class='kucuk'>Gri ve mavi çubuklar neredeyse aynı: Ay, gelgit ve hava sapmayı değiştirmedi. "
                     f"Bütün modeller basit yöntemden iyi; {EN_IYI_YAZI}. Beyaz çizgiler ölçümün oynamasını gösterir; "
                     "eksen 0,24'ten başlıyor.</p>", unsafe_allow_html=True)
@@ -829,12 +846,12 @@ with sekme3:
         onm.add_trace(go.Bar(x=[None], y=[None], name="Dış faktör (Ay, gelgit ve hava)", marker_color=ANA_RENK))
         onm.update_layout(height=400, margin=dict(l=10, r=10, t=40, b=10), showlegend=True,
                           legend=dict(orientation="h", y=1.18, x=0), separators=",.",
-                          xaxis=dict(title="Önem payı (%)", gridcolor="#3A4552", linecolor=CIZGI),
+                          xaxis=dict(title="Önem payı (%)", gridcolor=IZGARA, linecolor=CIZGI),
                           yaxis=dict(tickfont=dict(size=11), showgrid=False, linecolor=CIZGI),
                           plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
                           font=dict(color=METIN_ORTA))
         onm.data[0].showlegend = False
-        st.plotly_chart(onm, use_container_width=True)
+        grafik(onm)
         st.markdown(f"<p class='kucuk'>Model en çok önceki artçıların ortalamasına, artçının derinliğine ve ana "
                     f"deprem büyüklüğüne bakıyor. Altı dış faktörün toplam payı sadece %{sayi(dis_toplam, 0)}. Önem, bir "
                     f"girdi karıştırılınca sapmanın ne kadar arttığıyla ölçüldü.</p>", unsafe_allow_html=True)
@@ -874,12 +891,12 @@ with sekme3:
             sh.data[0].showlegend = False
             sh.update_layout(height=470, margin=dict(l=10, r=30, t=40, b=10), separators=",.",
                              legend=dict(orientation="h", y=1.1, x=0),
-                             xaxis=dict(title="Ortalama |SHAP| (büyüklük birimi)", gridcolor="#3A4552",
+                             xaxis=dict(title="Ortalama |SHAP| (büyüklük birimi)", gridcolor=IZGARA,
                                         linecolor=CIZGI),
                              yaxis=dict(tickfont=dict(size=11), showgrid=False, linecolor=CIZGI),
                              plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
                              font=dict(color=METIN_ORTA))
-            st.plotly_chart(sh, use_container_width=True)
+            grafik(sh)
         with s2:
             st.markdown("<p class='kucuk'>Her nokta bir artçı (2.000 artçılık örnek, ilk 10 girdi)</p>",
                         unsafe_allow_html=True)
@@ -901,14 +918,14 @@ with sekme3:
                 hoverinfo="skip"))
             ari.add_vline(x=0, line=dict(color=METIN_SOLUK, width=1))
             ari.update_layout(height=470, margin=dict(l=10, r=10, t=40, b=10), separators=",.",
-                              xaxis=dict(title="SHAP değeri (tahmine katkı, M)", gridcolor="#3A4552",
+                              xaxis=dict(title="SHAP değeri (tahmine katkı, M)", gridcolor=IZGARA,
                                          zeroline=False, linecolor=CIZGI),
                               yaxis=dict(tickvals=list(range(len(ust10))),
                                          ticktext=[SHAP_AD.get(g, g) for g in ust10], tickfont=dict(size=11),
                                          showgrid=False, zeroline=False, linecolor=CIZGI),
                               plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
                               font=dict(color=METIN_ORTA))
-            st.plotly_chart(ari, use_container_width=True)
+            grafik(ari)
         st.markdown(
             f"<p class='kucuk'>En etkili 5 girdi: {', '.join(a.lower() for a in ilk5.aciklama)}. SHAP sıralaması "
             f"permütasyon önemiyle büyük ölçüde aynı (Spearman ρ = {sayi(rho)}; ilk 5'te {ortak} ortak girdi). "

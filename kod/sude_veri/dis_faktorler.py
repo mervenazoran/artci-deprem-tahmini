@@ -7,7 +7,7 @@ Girdi : veri/islenmis/artcilar.csv  (Adım 4)
 - ay_evresi: 0 = yeni ay, 0,5 = dolunay. Tarihten hesaplanır (sinodik ay = 29,530588853 gün,
   referans yeni ay: 6 Ocak 2000 18:14 UTC). İnternet gerekmez.
 - sicaklik (°C, 2 m), basinc (hPa, deniz seviyesine indirgenmiş basınç; yükseklik etkisi
-  olmasın diye yüzey basıncı yerine bu seçildi), yagis (mm, o saatteki toplam):
+  olmasın diye yüzey basıncı yerine bu seçildi), yagis (mm, o saatten önceki bir saatin toplamı):
   Open-Meteo Historical Weather API (ERA5 yeniden analizi, açık, kayıt gerektirmez).
   Her dizi için ANA DEPREM konumunda, ana deprem gününden son artçı gününe kadar
   saatlik veri tek sorguda çekilir; her artçıya kendi saatindeki değer eşlenir.
@@ -58,7 +58,7 @@ def gelgit(zaman, enlem, boylam):
     gozlem = ephem.Observer()
     gozlem.lat, gozlem.lon = str(enlem), str(boylam)
     gozlem.elevation, gozlem.pressure = 0, 0            # pressure=0: atmosferik kırılma hesaba katılmaz
-    gozlem.date = ephem.Date(zaman.floor("s").to_pydatetime().replace(tzinfo=None))
+    gozlem.date = ephem.Date(zaman.to_pydatetime().replace(tzinfo=None))   # saniyenin kesirleri dahil (veri böyle üretildi)
     toplam, ay_km = 0.0, np.nan
     for cisim, gm in [(ephem.Moon(), GM_AY), (ephem.Sun(), GM_GUNES)]:
         cisim.compute(gozlem.date)                       # Dünya MERKEZİNDEN uzaklık (yer merkezli)

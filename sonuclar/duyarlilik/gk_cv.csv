@@ -1,0 +1,19 @@
+﻿model,MAE,MAE_std,RMSE,basit_gore_iyilesme_%,girdiler
+Önceki artçı ortalaması,0.29574,0.00516,0.39507,0.00000,A
+Doğrusal regresyon,0.27615,0.00280,0.37150,6.62442,A
+Random Forest,0.27169,0.00247,0.36481,8.13092,A
+XGBoost,0.27022,0.00293,0.36302,8.62932,A
+LightGBM,0.26993,0.00303,0.36250,8.72531,A
+Hibrit,0.27028,0.00283,0.36294,8.60964,A
+Önceki artçı ortalaması,0.30465,0.00825,0.40372,0.00000,"A, yalnız ilk 30 gün"
+Doğrusal regresyon,0.27613,0.00406,0.37031,9.36292,"A, yalnız ilk 30 gün"
+Random Forest,0.26946,0.00525,0.36081,11.55180,"A, yalnız ilk 30 gün"
+XGBoost,0.26707,0.00561,0.35873,12.33477,"A, yalnız ilk 30 gün"
+LightGBM,0.26697,0.00574,0.35825,12.36846,"A, yalnız ilk 30 gün"
+Hibrit,0.26739,0.00552,0.35862,12.23087,"A, yalnız ilk 30 gün"
+Önceki artçı ortalaması,0.29574,0.00516,0.39507,0.00000,Olay öncesi
+Doğrusal regresyon,0.27642,0.00268,0.37178,6.53314,Olay öncesi
+Random Forest,0.27362,0.00293,0.36878,7.47796,Olay öncesi
+XGBoost,0.27346,0.00309,0.36821,7.53439,Olay öncesi
+LightGBM,0.27344,0.00316,0.36823,7.53861,Olay öncesi
+Hibrit,0.27330,0.00307,0.36814,7.58692,Olay öncesi

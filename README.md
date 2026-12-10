@@ -38,11 +38,21 @@ python kod/merve_model/modelleme.py         # RF / XGBoost / LightGBM modelleri 
 python kod/merve_model/hibrit_model.py      # hibrit model
 python kod/merve_model/quantile_model.py    # tahmin aralıkları (PICP, MPIW)
 python kod/merve_model/istatistik_testi.py  # istatistiksel karşılaştırmalar
-python kod/merve_model/turkiye_testi.py     # Türkiye deprem dizileri üzerinde doğrulama
+python kod/merve_model/turkiye_testi.py     # ilk üç Türkiye dizisinde test (demodaki model)
 python kod/merve_model/shap_son_model.py    # son modelin SHAP açıklamaları
 python kod/merve_model/makale_sekil_tablo.py   # makale şekilleri ve tabloları (TR)
 python kod/merve_model/makale_figures_en.py    # makale şekilleri (EN)
+python kod/merve_model/duyarlilik_analizi.py   # olay öncesi senaryo (C), büyüklük türü, Elbistan, GK penceresi, Holm, Båth
+python kod/merve_model/duyarlilik_gr_testi.py  # Gutenberg–Richter karşılaştırma testleri
+python kod/merve_model/turkiye_bes_dizi.py     # beş Türkiye dizisinde test (Tablo 9)
+python kod/merve_model/duyarlilik_tablo_degerleri.py  # Tablo 4 ve Tablo 7'nin ek satırları
+python kod/merve_model/sabit_ortanca.py              # sabit ortanca (4,8) ve kantil ortanca karşılaştırması
+python kod/merve_model/makale_guncel_sekiller.py      # Şekil 4 ve Şekil 7'nin beş dizili hâli
 ```
+
+Kodlar yukarıdaki sırayla çalıştırılmalıdır. `makale_guncel_sekiller.py`, `makale_sekil_tablo.py`'nin ürettiği Türkiye şeklini beş diziyle yeniden çizdiği için ondan sonra çalıştırılır. `duyarlilik_analizi.py` içindeki Elbistan ve Gardner–Knopoff bölümleri ham kataloğa ihtiyaç duyar; bu nedenle önce `veri_cekme.py` çalıştırılmalıdır. Hava verisinin indirilmesi (`dis_faktorler.py`) uzun sürdüğü için işlenmiş veri `veri/islenmis/` klasöründe hazır verilmiştir; model ayarları da `sonuclar/tablolar/optuna_ayarlar.json` dosyasındadır.
+
+*Run the scripts in the order above. The Elbistan and Gardner–Knopoff parts of `duyarlilik_analizi.py` need the raw catalog (`veri_cekme.py`). The processed data and the Optuna settings are included, so the weather download and the hyperparameter search can be skipped.*
 
 ## Klasörler / Folders
 

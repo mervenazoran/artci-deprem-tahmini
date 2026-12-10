@@ -1,0 +1,4 @@
+﻿karsilastirma,kat_fark_ort,kat_GA_alt,kat_GA_ust,p_ttest_klasik,p_ttest_duzeltilmis,kat_iyi_sayisi,boot_fark,boot_GA_alt,boot_GA_ust,p_wilcoxon_dizi
+Olay öncesi XGBoost − basit yöntem,-0.0344091,-0.0406532,-0.028165,2.13575e-05,0.000106445,5,-0.034409,-0.0379701,-0.0312646,7.24646e-66
+Olay öncesi LightGBM − basit yöntem,-0.0342861,-0.0407959,-0.0277763,2.55648e-05,0.000127228,5,-0.034286,-0.037771,-0.0311146,1.70709e-67
+Olay öncesi XGBoost − A XGBoost,0.00332376,0.00112112,0.0055264,0.00327427,0.0138107,0,0.00332379,0.00207628,0.00468606,3.8729e-18

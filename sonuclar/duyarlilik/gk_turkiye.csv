@@ -1,0 +1,6 @@
+﻿model,Izmit_1999,Kahramanmaras_2023,Sisam_Izmir_2020
+Doğrusal regresyon,0.2950,0.3288,0.2292
+LightGBM,0.2734,0.3321,0.1762
+Random Forest,0.2663,0.3377,0.1884
+XGBoost,0.2794,0.3270,0.1824
+Önceki artçı ortalaması,0.2914,0.4128,0.2440

@@ -1,0 +1,9 @@
+﻿yontem,kume,n,MAE,sapma,dusuk_tahmin
+G–R beklenen değeri,Bütün artçılar,40264,0.2847,0.0000,
+Basit yöntem,Bütün artçılar,40264,0.3036,0.0562,
+XGBoost (B),Bütün artçılar,40264,0.2661,-0.0000,
+"Båth yasası (M_ana − 1,2)",Her dizinin en büyük artçısı,3627,0.4421,-0.0227,0.4811
+Basit yöntem,Her dizinin en büyük artçısı,3627,0.5500,-0.4560,0.7963
+XGBoost (B),Her dizinin en büyük artçısı,3627,0.5015,-0.3796,0.7163
+"Båth yasası (M_ana − 1,2)",En büyük artçı M≥6 olan diziler,499,0.6778,-0.5687,0.8317
+XGBoost (B),En büyük artçı M≥6 olan diziler,499,1.3157,-1.3157,1.0000

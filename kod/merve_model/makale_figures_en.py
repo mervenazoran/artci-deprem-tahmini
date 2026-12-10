@@ -149,7 +149,7 @@ def fig_turkiye(t4):
 
 def fig_shap(egitim, y, katlar, ayar):
     # SHAP: demodaki son XGBoost (B) modeli, bütün eğitim artçıları (kod/merve_model/shap_son_model.py)
-    gir = joblib.load(M.KOK / "modeller" / "en_iyi_model_B.joblib")["girdiler"]; X = egitim[gir]
+    gir = joblib.load(M.KOK / "modeller" / "en_iyi_model_B.joblib")["girdiler"]; X = egitim[~egitim.dizi_id.isin(["usp0009hev", "usp000j9rr"])][gir]  # son model Düzce ve Van hariç eğitildi
     sv = np.load(MK / "shap_degerleri_son_model.npy")
     assert sv.shape == X.shape, "shap_son_model.py yeniden çalıştırılmalı"
     on = pd.read_csv(MK / "shap_onem_son_model.csv").iloc[::-1]

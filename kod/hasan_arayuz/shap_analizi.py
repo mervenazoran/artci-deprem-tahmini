@@ -5,7 +5,7 @@ Girdi : veri/islenmis/artcilar_dis_faktorlu.csv, modeller/en_iyi_model_A.joblib,
         sonuclar/tablolar/shap_ornek.csv   B modeli için 2.000 artçılık örnek (arayüzdeki nokta grafiği)
 Çalıştırma: .venv\\Scripts\\python.exe kod\\hasan_arayuz\\shap_analizi.py   (B modeli ~1,5 dk sürer)
 
-- SHAP, eğitimde kullanılan bütün artçılar üzerinde (Türkiye depremleri hariç) hesaplanır.
+- SHAP, eğitimde kullanılan bütün artçılar üzerinde (beş Türkiye dizisi hariç; son_model_bes_dizi.py) hesaplanır.
 - Girdi önemi = ortalama |SHAP|: girdi, tahmini ortalama kaç büyüklük birimi oynatıyor.
 - Permütasyon önemiyle (oznitelik_onemi.csv) sıralama uyumu Spearman korelasyonuyla raporlanır.
 """
@@ -29,8 +29,9 @@ ORNEK_SAYISI = 2000
 
 def main():
     df = pd.read_csv(VERI, low_memory=False)
-    egitim = df[df.turkiye_vakasi.isna()].reset_index(drop=True)
-    print(f"Eğitim verisi: {len(egitim)} artçı, {egitim.dizi_id.nunique()} dizi (Türkiye hariç)")
+    vaka = df.turkiye_vakasi.fillna(df.dizi_id.map({"usp0009hev": "Duzce_1999", "usp000j9rr": "Van_2011"}))
+    egitim = df[vaka.isna()].reset_index(drop=True)          # modelin eğitildiği veri (beş Türkiye dizisi hariç)
+    print(f"Eğitim verisi: {len(egitim)} artçı, {egitim.dizi_id.nunique()} dizi (beş Türkiye dizisi hariç)")
 
     parcalar = []
     for h in "AB":

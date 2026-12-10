@@ -79,9 +79,22 @@ TR = {  # Türkiye ana depremleri (USGS ComCat değerleri)
                                m=7.8, d=10.0, en=37.2256, bo=37.0143),
     "Izmit_1999": dict(ad="İzmit 1999", uzun="İzmit (Gölcük) – 17 Ağustos 1999 (M 7,6)",
                        m=7.6, d=17.0, en=40.7480, bo=29.8640),
+    "Duzce_1999": dict(ad="Düzce 1999", uzun="Düzce – 12 Kasım 1999 (M 7,2)",
+                       m=7.2, d=10.0, en=40.7580, bo=31.1610),
+    "Van_2011": dict(ad="Van 2011", uzun="Van – 23 Ekim 2011 (M 7,1)",
+                     m=7.1, d=18.0, en=38.7210, bo=43.5080),
     "Sisam_Izmir_2020": dict(ad="Sisam–İzmir 2020", uzun="Sisam–İzmir – 30 Ekim 2020 (M 7,0)",
                              m=7.0, d=21.0, en=37.8973, bo=26.7838),
 }
+
+EK_DIZILER = {"usp0009hev": "Duzce_1999", "usp000j9rr": "Van_2011"}   # turkiye_bes_dizi.py ile aynı
+ARALIK_DOSYA = KOK / "sonuclar" / "duyarlilik" / "turkiye_bes_dizi_artcilar.csv"  # %90 aralıklar (kantil, B)
+
+
+def tsi(zaman):
+    """UTC → Türkiye saati. Sabit +3 değil: 2016'dan önce kış saati vardı (ör. Düzce 1999 = UTC+2)."""
+    return zaman.dt.tz_convert("Europe/Istanbul") if hasattr(zaman, "dt") else zaman.tz_convert("Europe/Istanbul")
+
 
 st.set_page_config(page_title="Artçı Deprem Büyüklüğü Tahmini", page_icon="🌍", layout="wide")
 # Sayfa Türkçe; tarayıcının otomatik çevirisi kapatılır (çeviri, güncellenen sayıları donduruyordu).
@@ -189,8 +202,21 @@ def modelleri_yukle(degisim):           # degisim: dosya tarihi; model dosyası 
 def veriyi_yukle(degisim):              # degisim: dosya tarihi; veri dosyası değişince önbellek yenilenir
     df = pd.read_csv(VERI, low_memory=False)
     df["artci_zaman"] = pd.to_datetime(df["artci_zaman"], utc=True, format="ISO8601")
+    # Düzce ve Van sonradan teste eklendi (turkiye_bes_dizi.py); demodaki model beş dizi hariç eğitildi
+    # (son_model_bes_dizi.py). Veri dosyasındaki sütun değiştirilmez, çünkü çapraz doğrulama onu kullanır.
+    df["turkiye_vakasi"] = df["turkiye_vakasi"].fillna(df["dizi_id"].map(EK_DIZILER))
     egitim_ort = df.loc[df.turkiye_vakasi.isna(), "artci_buyukluk"].mean()
     return df[df.turkiye_vakasi.notna()].copy(), float(egitim_ort)
+
+
+@st.cache_data
+def aralik_yukle(degisim):              # turkiye_bes_dizi.py'nin kantil aralıkları (Yaklaşım B), artçı başına
+    if not ARALIK_DOSYA.exists():
+        return None
+    a = pd.read_csv(ARALIK_DOSYA)
+    a = a[a.girdiler == "B"].copy()
+    a["_z"] = a.zaman_farki_saat.round(3)
+    return a[["vaka", "_z", "alt", "ust"]]
 
 
 @st.cache_data
@@ -343,7 +369,8 @@ ZAMAN_AN = {"İlk 1 saat": "30. dakika", "İlk gün": "12. saat", "İlk hafta": 
             "İlk ay": "10. gün"}                                                    # modele giden anın okunur hali
 ZAMAN = {"İlk 1 saat": (0.5, 0.0, 1.0), "İlk gün": (12.0, 1.0, 24.0),
          "İlk hafta": (84.0, 24.0, 168.0), "İlk ay": (240.0, 168.0, 720.01)}          # (modele giden saat, aralık)
-# Not: "İlk ay" için temsili an 10. gün (240 saat); Sisam–İzmir'in saatlik hava verisi 12. güne kadar var.
+# Not: "İlk ay" için temsili an 10. gün (240 saat); Sisam–İzmir'in saatlik hava verisi 12. güne, Düzce'ninki
+# 7. güne kadar var (hava, dizinin son artçısına kadar indirildi). Veri yoksa en yakın saat kullanılır ve not düşülür.
 UZAK = {"Yakın (<10 km)": (5.0, 0.0, 10.0), "Orta (10–50 km)": (30.0, 10.0, 50.0),
         "Uzak (>50 km)": (75.0, 50.0, 1e9)}                                            # (modele giden km, aralık)
 AY = {"🌑 Yeni ay": 0.0, "🌓 İlk dördün": 0.25, "🌕 Dolunay": 0.5, "🌗 Son dördün": 0.75}
@@ -376,6 +403,12 @@ def gercek_hava(dizi_id, zaman):
     h = pd.read_csv(KOK / "veri" / "ham" / "hava" / f"{dizi_id}.csv", parse_dates=["saat"])
     r = h.iloc[(h.saat - zaman.floor("h")).abs().argmin()]
     return float(r.sicaklik), float(r.basinc), float(r.yagis)
+
+
+@st.cache_data
+def hava_son(dizi_id):
+    """İndirilen saatlik hava verisinin son saati."""
+    return pd.read_csv(KOK / "veri" / "ham" / "hava" / f"{dizi_id}.csv", parse_dates=["saat"]).saat.max()
 
 
 def hava_etiketi(sicaklik, yagis):
@@ -457,6 +490,9 @@ with sekme1:
                 faktor_kart(c[1], "Basınç", ICON_BASINC, f"{sayi(bas, 0)} hPa")
                 faktor_kart(c[2], "Yağış", ICON_YAGMUR if yag > 0 else ICON_GUNES, f"{sayi(yag, 1)} mm")
                 st.caption(f"Gerçek veri · {ZAMAN_AN[zam]} ({an.strftime('%d.%m.%Y %H:%M')} UTC)")
+                if an > hava_son(str(seq.dizi_id.iloc[0])) + pd.Timedelta(hours=1):
+                    st.caption("Bu an için hava verisi yok (dizinin son artçısından sonra); en yakın saatin "
+                               "sıcaklık, basınç ve yağışı kullanıldı.")
                 st.caption(AY_FORMUL_NOT)
 
                 once = seq[seq.zaman_farki_saat < saat]          # sadece seçilen andan ÖNCEKİ gerçek artçılar
@@ -638,7 +674,7 @@ with sekme2:
     with st.container(border=True):
         st.markdown(f"<div class='dis-bant'><h4>🌙 {t['ad']}: deprem anındaki dış koşullar</h4>"
                     f"<span class='rozet'>{ana_zaman.strftime('%d.%m.%Y %H:%M')} UTC "
-                    f"(TSİ {(ana_zaman + pd.Timedelta(hours=3)).strftime('%H:%M')})</span></div>",
+                    f"(TSİ {tsi(ana_zaman).strftime('%H:%M')})</span></div>",
                     unsafe_allow_html=True)
         ana_km, ana_gel = gelgit(ana_zaman, t["en"], t["bo"])
         c = st.columns(6, gap="small")
@@ -715,6 +751,52 @@ with sekme2:
                           yaxis=dict(gridcolor=CIZGI, zerolinecolor=CIZGI, linecolor=CIZGI))
         grafik(fig)
 
+    # Artçılar tek tek: gerçek büyüklük ve tahmin, kullanıcının seçtiği gün aralığında (varsayılan 0–30 gün)
+    with st.container(border=True):
+        st.markdown("**Artçılar tek tek:** gerçekte olan ve modelin tahmini")
+        st.markdown(f"<p class='kucuk'>Ana deprem: {t['uzun']}. Aralığı değiştirerek istediğin günleri "
+                    f"görebilirsin.</p>", unsafe_allow_html=True)
+        gun_a, gun_b = st.slider("Ana depremden sonra geçen gün", 0, 30, (0, 30), 1, key=f"gun_{vaka}")
+        gun = d.zaman_farki_saat / 24
+        secili = d[(gun >= gun_a) & ((gun < gun_b) | ((gun_b == 30) & (gun <= 30)))].copy()
+        aralik = aralik_yukle(ARALIK_DOSYA.stat().st_mtime if ARALIK_DOSYA.exists() else 0)
+        if aralik is not None:
+            secili["_z"] = secili.zaman_farki_saat.round(3)
+            secili = secili.merge(aralik[aralik.vaka == vaka][["_z", "alt", "ust"]], on="_z", how="left")
+        k = st.columns(3)
+        if len(secili):
+            k[0].markdown(f"<div class='karsi'><p class='kucuk'>Bu aralıktaki artçı</p>"
+                          f"<p class='b'>{len(secili)}</p></div>", unsafe_allow_html=True)
+            k[1].markdown(f"<div class='karsi'><p class='kucuk'>Ortalama gerçek / tahmin</p>"
+                          f"<p class='b'>{sayi(secili.artci_buyukluk.mean())} / {sayi(secili.tahmin.mean())}</p></div>",
+                          unsafe_allow_html=True)
+            k[2].markdown(f"<div class='karsi'><p class='kucuk'>Ortalama sapma</p>"
+                          f"<p class='b'>{sayi(secili.hata.abs().mean())}</p></div>", unsafe_allow_html=True)
+            st.markdown("<div style='height:0.6rem'></div>", unsafe_allow_html=True)
+            gor = pd.DataFrame({
+                "Ana depremden sonra": [sure_sonra(s).replace(" sonra", "") if s >= 1 else f"{s * 60:.0f} dakika"
+                                        for s in secili.zaman_farki_saat],
+                "Gerçek büyüklük": [sayi(v, 1) for v in secili.artci_buyukluk],
+                "Model tahmini": [sayi(v) for v in secili.tahmin],
+                "Sapma (tahmin − gerçek)": [("+" if v > 0 else "") + sayi(v) for v in secili.hata]})
+            disarda = np.zeros(len(secili), bool)
+            if aralik is not None and secili.alt.notna().all():
+                gor["%90 tahmin aralığı"] = [f"{sayi(a)} – {sayi(u)}" for a, u in zip(secili.alt, secili.ust)]
+                disarda = ((secili.artci_buyukluk < secili.alt) | (secili.artci_buyukluk > secili.ust)).to_numpy()
+            # HTML tablo (table.bilgi): st.dataframe açık temada koyu kaldığı için temaya uyan sade tablo
+            bas = "".join(f"<td><b>{c}</b></td>" for c in gor.columns)
+            govde = "".join(
+                ("<tr style='background:rgba(226,75,74,0.18)'>" if dis else "<tr>")
+                + "".join(f"<td>{x}</td>" for x in r) + "</tr>"
+                for r, dis in zip(gor.itertuples(index=False), disarda))
+            st.markdown(f"<div style='max-height:26rem; overflow-y:auto; margin-bottom:0.8rem'><table class='bilgi'><tr>{bas}</tr>"
+                        f"{govde}</table></div>", unsafe_allow_html=True)
+            if disarda.any():
+                st.caption(f"Kırmızımsı satırlar: gerçek büyüklük %90 tahmin aralığının dışında kaldı "
+                           f"({int(disarda.sum())} artçı). Aralıklar kantil regresyon modelinden (Bölüm 5.3).")
+        else:
+            st.caption("Seçilen günlerde artçı yok. Aralığı genişletebilirsin.")
+
     # Ne görüyoruz? – iki ayrı, etiketli bulgu (sadece bu deprem için)
     if hB > hA + 0.005:
         ab = (f"Bu depremde belirgin bir katkısı olmadı: sapma onlar olmadan {sayi(hA)}, onlarla {sayi(hB)} "
@@ -748,7 +830,7 @@ M {sayi(en_buyuk.tahmin, 1)} tahmin etti.</p>
     with st.expander("Tüm artçıların tablosu (dış koşullar dahil)"):
         tablo = d[["artci_zaman", "zaman_farki_saat", "uzaklik_km", "artci_buyukluk", "tahmin", "hata",
                    "ay_evresi", "ay_uzaklik_km", "gelgit_ugal", "sicaklik", "basinc", "yagis"]].copy()
-        tablo.insert(1, "tsi", (tablo.artci_zaman + pd.Timedelta(hours=3)).dt.strftime("%Y-%m-%d %H:%M"))  # Türkiye saati = UTC+3 (üç depremde de)
+        tablo.insert(1, "tsi", tsi(tablo.artci_zaman).dt.strftime("%Y-%m-%d %H:%M"))  # Türkiye saati (kış/yaz saati dahil)
         tablo["artci_zaman"] = tablo.artci_zaman.dt.strftime("%Y-%m-%d %H:%M")
         tablo["ay_evresi"] = [" ".join(ay_adi(e)) for e in tablo.ay_evresi]
         tablo["ay_uzaklik_km"] = tablo.ay_uzaklik_km.round(0)

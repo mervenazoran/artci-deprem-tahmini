@@ -1,18 +1,18 @@
 ﻿shap_sira,girdi,aciklama,grup,ortalama_abs_SHAP,pay_%,permutasyon_sira
-1,onceki_ort,Önceki artçıların ortalaması,Sismik,0.05522,21.26158,1
-2,artci_derinlik,Artçı derinliği (km),Sismik,0.04427,17.04622,2
-3,ana_buyukluk,Ana deprem büyüklüğü,Sismik,0.02316,8.91634,3
-4,uzaklik_km,Ana şoka uzaklık (km),Sismik,0.02053,7.90306,8
-5,ana_enlem,Ana deprem enlemi,Sismik,0.01959,7.54307,6
-6,onceki_sayi,Önceki artçı sayısı,Sismik,0.01829,7.04149,7
-7,onceki_artcidan_saat,Önceki artçıdan geçen süre,Sismik,0.01417,5.45461,5
-8,zaman_farki_saat,Ana şoktan geçen süre (saat),Sismik,0.01365,5.25697,4
-9,ana_boylam,Ana deprem boylamı,Sismik,0.01146,4.41372,9
-10,ana_derinlik,Ana deprem derinliği (km),Sismik,0.01004,3.86632,10
-11,onceki_max,Önceki en büyük artçı,Sismik,0.00731,2.81419,13
-12,sicaklik,Sıcaklık (°C),Dış faktör,0.00694,2.67041,11
-13,ay_uzaklik_km,Ay'ın Dünya'ya uzaklığı (km),Dış faktör,0.00491,1.89108,12
-14,ay_evresi,"Ay evresi (0 = yeni ay, 0,5 = dolunay)",Dış faktör,0.00381,1.46776,15
-15,gelgit_ugal,Gelgit kuvveti (µGal),Dış faktör,0.00308,1.18428,14
-16,basinc,Deniz seviyesi basıncı (hPa),Dış faktör,0.00253,0.97249,16
-17,yagis,Yağış (mm),Dış faktör,0.00077,0.29641,17
+1,onceki_ort,Önceki artçıların ortalaması,Sismik,0.05559,21.40376,1
+2,artci_derinlik,Artçı derinliği (km),Sismik,0.04378,16.8563,2
+3,ana_buyukluk,Ana deprem büyüklüğü,Sismik,0.0231,8.89288,3
+4,uzaklik_km,Ana şoka uzaklık (km),Sismik,0.02064,7.94641,8
+5,ana_enlem,Ana deprem enlemi,Sismik,0.01956,7.53053,6
+6,onceki_sayi,Önceki artçı sayısı,Sismik,0.01862,7.16702,7
+7,onceki_artcidan_saat,Önceki artçıdan geçen süre,Sismik,0.01416,5.45246,5
+8,zaman_farki_saat,Ana şoktan geçen süre (saat),Sismik,0.01362,5.24405,4
+9,ana_boylam,Ana deprem boylamı,Sismik,0.01103,4.24754,9
+10,ana_derinlik,Ana deprem derinliği (km),Sismik,0.00987,3.79873,10
+11,sicaklik,Sıcaklık (°C),Dış faktör,0.00738,2.84009,11
+12,onceki_max,Önceki en büyük artçı,Sismik,0.00732,2.81796,13
+13,ay_uzaklik_km,Ay'ın Dünya'ya uzaklığı (km),Dış faktör,0.00507,1.9532,12
+14,ay_evresi,"Ay evresi (0 = yeni ay, 0,5 = dolunay)",Dış faktör,0.00388,1.49327,15
+15,gelgit_ugal,Gelgit kuvveti (µGal),Dış faktör,0.00287,1.10359,14
+16,basinc,Deniz seviyesi basıncı (hPa),Dış faktör,0.00249,0.95768,16
+17,yagis,Yağış (mm),Dış faktör,0.00077,0.29454,17

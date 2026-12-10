@@ -3,7 +3,7 @@
 Permütasyon önemiyle aynı mantıkta yapılır: aynı 5 katlı dizi bazlı bölme; her katta model o katın Optuna
 ayarlarıyla eğitim kısmında eğitilir ve SHAP değerleri modelin GÖRMEDİĞİ test kısmında hesaplanır (TreeSHAP).
 Genel önem = |SHAP| ortalaması. Ayrıca Elbistan artçısı (Kahramanmaraş 2023, M 7,5) için, demodaki son modelle
-(bütün eğitim verisi) tek tahmin açıklaması çıkarılır.
+(beş Türkiye dizisi hariç bütün veri) tek tahmin açıklaması çıkarılır.
 
 Bu betik demoya dokunmaz.
 Çıktı : sonuclar/makale/shap_onem.csv, shap_elbistan.csv, shap_onem.png, shap_ozet.png
@@ -69,8 +69,10 @@ def main():
     plt.gcf().set_size_inches(9, 6.5); plt.tight_layout()
     plt.savefig(CIKTI / "shap_ozet.png", dpi=200); plt.close("all")
 
-    # Elbistan: demodaki son model (bütün eğitim verisi) ile tek tahmin açıklaması
-    son = M.model_kur(MODEL, YAK, ayar).fit(X, y)
+    # Elbistan: demodaki son model (modeller/en_iyi_model_B.joblib; beş Türkiye dizisi hariç eğitildi,
+    # son_model_bes_dizi.py) ile tek tahmin açıklaması
+    import joblib
+    son = joblib.load(M.KOK / "modeller" / "en_iyi_model_B.joblib")["model"]
     el = turkiye[(turkiye.turkiye_vakasi == "Kahramanmaras_2023") & (turkiye[M.HEDEF] >= 7)]
     ex = shap.TreeExplainer(son)
     sv = ex.shap_values(el[girdiler])[0]

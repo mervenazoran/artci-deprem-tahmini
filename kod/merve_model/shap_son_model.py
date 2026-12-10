@@ -1,7 +1,8 @@
 """SHAP – demodaki son model ile (makaledeki Tablo 8 ve Şekil 6 için).
 
 Demo ile aynı hesap (kod/hasan_arayuz/shap_analizi.py): demodaki son XGBoost (B) modeli
-(modeller/en_iyi_model_B.joblib, Türkiye dışındaki bütün eğitim verisiyle eğitilmiş) bütün eğitim artçıları
+(modeller/en_iyi_model_B.joblib, son_model_bes_dizi.py: beş Türkiye dizisi hariç bütün veriyle eğitilmiş)
+bütün eğitim artçıları
 üzerinde TreeSHAP ile açıklanır. Genel önem = ortalama |SHAP|.
 Permütasyon sırası, çapraz doğrulamadaki permütasyon öneminden (sonuclar/tablolar/oznitelik_onemi.csv) gelir.
 
@@ -28,7 +29,8 @@ def son_model_shap():
     """Demodaki son XGBoost (B) modeli, eğitim verisi ve SHAP değerleri."""
     paket = joblib.load(M.KOK / "modeller" / "en_iyi_model_B.joblib")
     df = pd.read_csv(M.VERI, low_memory=False)
-    egitim = df[df["turkiye_vakasi"].isna()].reset_index(drop=True)
+    vaka = df["turkiye_vakasi"].fillna(df["dizi_id"].map({"usp0009hev": "Duzce_1999", "usp000j9rr": "Van_2011"}))
+    egitim = df[vaka.isna()].reset_index(drop=True)          # modelin eğitildiği veri (beş Türkiye dizisi hariç)
     X = egitim[paket["girdiler"]].astype(float)
     return paket, X, shap.TreeExplainer(paket["model"]).shap_values(X)
 

@@ -49,11 +49,13 @@ python kod/merve_model/turkiye_bes_dizi.py     # beş Türkiye dizisinde test (T
 python kod/merve_model/duyarlilik_tablo_degerleri.py  # Tablo 4 ve Tablo 7'nin ek satırları
 python kod/merve_model/sabit_ortanca.py              # sabit ortanca (4,8) ve kantil ortanca karşılaştırması
 python kod/merve_model/makale_guncel_sekiller.py      # Şekil 4 ve Şekil 7'nin beş dizili hâli
+python kod/merve_model/sismolojik_karsilastirma.py    # Reasenberg–Jones ve diziye özgü G–R karşılaştırması (Tablo 4, Tablo 9)
+python kod/merve_model/ortak_mw_analizi.py            # Scordilis (2006) ile ortak Mw ölçeğinde duyarlılık (Tablo 10)
 ```
 
-Kodlar yukarıdaki sırayla çalıştırılmalıdır. `modelleme.py` model dosyalarını ilk üç Türkiye dizisi hariç kaydeder; `son_model_bes_dizi.py` bunların üzerine demoda kullanılan, beş dizi hariç eğitilmiş son modeli yazar. `makale_guncel_sekiller.py`, `makale_sekil_tablo.py`'nin ürettiği Türkiye şeklini beş diziyle yeniden çizdiği için ondan sonra çalıştırılır. `duyarlilik_analizi.py` içindeki Elbistan ve Gardner–Knopoff bölümleri ham kataloğa ihtiyaç duyar; bu nedenle önce `veri_cekme.py` çalıştırılmalıdır. Hava verisinin indirilmesi (`dis_faktorler.py`) uzun sürdüğü için işlenmiş veri `veri/islenmis/` klasöründe hazır verilmiştir; model ayarları da `sonuclar/tablolar/optuna_ayarlar.json` dosyasındadır.
+Kodlar yukarıdaki sırayla çalıştırılmalıdır. `modelleme.py` model dosyalarını ilk üç Türkiye dizisi hariç kaydeder; `son_model_bes_dizi.py` bunların üzerine demoda kullanılan, beş dizi hariç eğitilmiş son modeli yazar. `makale_guncel_sekiller.py`, `makale_sekil_tablo.py`'nin ürettiği Türkiye şeklini beş diziyle yeniden çizdiği için ondan sonra çalıştırılır. `duyarlilik_analizi.py` içindeki Elbistan ve Gardner–Knopoff bölümleri ile `ortak_mw_analizi.py` ham kataloğa ihtiyaç duyar; bu nedenle önce `veri_cekme.py` çalıştırılmalıdır. Hava verisinin indirilmesi (`dis_faktorler.py`) uzun sürdüğü için işlenmiş veri `veri/islenmis/` klasöründe hazır verilmiştir; model ayarları da `sonuclar/tablolar/optuna_ayarlar.json` dosyasındadır.
 
-*Run the scripts in the order above. `son_model_bes_dizi.py` overwrites the model files written by `modelleme.py` with the final demo model, trained without the five Turkish sequences. The Elbistan and Gardner–Knopoff parts of `duyarlilik_analizi.py` need the raw catalog (`veri_cekme.py`). The processed data and the Optuna settings are included, so the weather download and the hyperparameter search can be skipped.*
+*Run the scripts in the order above. `son_model_bes_dizi.py` overwrites the model files written by `modelleme.py` with the final demo model, trained without the five Turkish sequences. The Elbistan and Gardner–Knopoff parts of `duyarlilik_analizi.py` and `ortak_mw_analizi.py` need the raw catalog (`veri_cekme.py`). The processed data and the Optuna settings are included, so the weather download and the hyperparameter search can be skipped.*
 
 ## Klasörler / Folders
 

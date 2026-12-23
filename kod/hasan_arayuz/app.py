@@ -533,7 +533,7 @@ with sekme1:
             bo_y = "D" if girdi["ana_boylam"] >= 0 else "B"
             nn = int(girdi["onceki_sayi"])
             st.markdown(bilgi_tablosu([
-                ("Ana şok", f"M {sayi(girdi['ana_buyukluk'], 1)} · {sayi(girdi['ana_derinlik'], 0)} km derinlik · "
+                ("Ana deprem", f"M {sayi(girdi['ana_buyukluk'], 1)} · {sayi(girdi['ana_derinlik'], 0)} km derinlik · "
                             f"{sayi(abs(girdi['ana_enlem']), 1)}° {en_y}, {sayi(abs(girdi['ana_boylam']), 1)}° {bo_y}", False),
                 ("Zaman farkı", f"ana depremden {ZAMAN_AN[zam]} sonra", False),
                 ("Uzaklık", f"ana depreme {sayi(km, 0)} km", False),
@@ -954,7 +954,7 @@ with sekme3:
         perm = onem.set_index("girdi")["sira"]
         rho = sB_shap.assign(p=sB_shap.girdi.map(perm))[["sira", "p"]].corr(method="spearman").iloc[0, 1]
         ortak = len(set(ilk5.girdi) & set(onem.sort_values("sira").girdi.head(5)))
-        # yuvarlanmış yüzdeler toplanınca %8,6 çıkıyordu; ham ortalama |SHAP| değerlerinden hesaplanır (makaleyle aynı: %8,5)
+        # yuvarlanmış yüzdeler toplanınca %8,7 çıkıyor; ham ortalama |SHAP| değerlerinden hesaplanır (tezle aynı: %8,6)
         dis_shap = 100 * sB_shap.loc[sB_shap.grup == "Dış faktör", "ort_abs_shap"].sum() / sB_shap.ort_abs_shap.sum()
         s1, s2 = st.columns(2, gap="large")
         with s1:
